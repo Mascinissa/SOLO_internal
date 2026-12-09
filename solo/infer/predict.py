@@ -167,11 +167,11 @@ def main():
     config = yaml.safe_load(open(os.path.join(args.exp_dir, "config.yaml")))
     logger = setup_logger(os.path.join(args.exp_dir, "eval.log"))
 
-    if args.eval_set == "validation":
+    if args.eval_set in ("validation", "training"):          # "training": used by solo.train.collect_candidates
         program_dict = {}
         for p in config["data"]["program_representation_pkls"]:
             program_dict.update(load_pickle(p))
-        keep = set(load_json(config["data"]["splits_json"])["validation_program_names"])
+        keep = set(load_json(config["data"]["splits_json"])[f"{args.eval_set}_program_names"])
         eval_vecs = [v for n, v in program_dict.items() if n in keep]
         eval_names = [n for n in program_dict if n in keep]
         sched_json = config["data"]["schedules_json"]
