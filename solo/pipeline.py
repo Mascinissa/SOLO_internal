@@ -58,6 +58,9 @@ def main():
     ap.add_argument("--only", choices=STEPS, default=None)
     ap.add_argument("--force", action="store_true", help="rerun steps whose outputs already exist")
     ap.add_argument("--smoke", action="store_true", help="1 epoch, no warmup: wiring check only")
+    ap.add_argument("--from_checkpoint", default=None,
+                    help="dir with a trained stage-2 model (last_model.pt + vocab.json), e.g. checkpoints/stage2/seed0: "
+                         "skip training and only predict with it")
     args = ap.parse_args()
 
     dcfg = load_yaml(args.data_config)
@@ -71,6 +74,11 @@ def main():
     if args.smoke: training.update(epochs=1, warmup_epochs=0, calib_rank_warmup_epochs=0)
 
     out = os.path.abspath(args.out); gen = os.path.join(out, "generated"); os.makedirs(gen, exist_ok=True)
+    if args.from_checkpoint:
+        import shutil
+        for f in ("last_model.pt", "vocab.json"):
+            shutil.copy(os.path.join(args.from_checkpoint, f), out)
+        args.only = "predict"
     f_targets, f_cands, f_illegal = (os.path.join(gen, n) for n in ("targets_runtime.json", "candidates_legal.json", "candidates_legality.json"))
     steps = [args.only] if args.only else STEPS
     todo = lambda step, path: step in steps and (args.force or not os.path.exists(path))
