@@ -15,8 +15,8 @@ data:
       program_representation_pkl: autoEncoders/program_autoencoder/experiments/baseline_pretrain_1.5m_20260418_111226/progRepr_perfSet2k_1136919-1139519_2k.pkl
     benchmarks:
       # camera-ready PolyBench inputs: original representation, gemver + gramschmidt rebuilt from the executed sources
-      schedules_json: wrapup_links/topScheds_benchmarks_PlB-OMP_v3mapping.json
-      program_representation_pkl: wrapup_links/progRepr_benchmarks_v3.pkl
+      schedules_json: data/topScheds_benchmarks_compMap_TlibRunLooperRank_PlB-OMP_autoSkewUnroll_cameraready.json
+      program_representation_pkl: data/progRepr_benchmarks_cameraready.pkl
 # stage-2 measurements (the cloning model's own candidates, compiled + timed once, offline)
 measurements:
   onpolicy_bs5_json: data/onPolicy_training_perf_measurments_BS5.json        # beam-5 generations + runtimes
