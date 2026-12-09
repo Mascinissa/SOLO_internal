@@ -4,6 +4,7 @@ Program set: the 150 PolyBench programs. SOLO cannot represent deriche: on its 5
 untransformed program at every budget."""
 import gzip, json, os, re
 from solo.evaluation.metrics import usable_time, deploy_untimed, deploy_timed
+from solo.evaluation.policies import filter_m
 
 RESULTS = os.environ.get("SOLO_RESULTS", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results"))
 SIZES = ["MINI", "SMALL", "MEDIUM", "LARGE", "XLARGE"]
@@ -66,7 +67,7 @@ def solo_at_M(M, seeds=range(5)):
         F = frontier(i); d = {}
         for p in PROGRAMS:
             if p in DERICHE or p not in F: d[p] = T0[p]; continue
-            ts = [t for t in (usable_time(c["measurement"], T0[p]) for c in F[p]) if t is not None][:M]
-            d[p] = deploy_timed(min(ts) if ts else None, T0[p])
+            ranked = [(bool((c["measurement"] or {}).get("success")), usable_time(c["measurement"], T0[p])) for c in F[p]]
+            d[p] = filter_m(ranked, T0[p], M)
         out[f"s{i}"] = d
     return out
