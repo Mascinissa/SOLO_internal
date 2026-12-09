@@ -1,0 +1,114 @@
+{
+ "SOLO@0 geomean": 1.0111444984889983,
+ "SOLO@0 pstd": 0.0128049796665925,
+ "SOLO@0 rejected": 20.142857142857142,
+ "SOLO@0 median": 1.0,
+ "SOLO@0 win/tie/loss vs expert": [
+  36,
+  74,
+  40
+ ],
+ "SOLO@0 legal-only geomean": 1.0317278491965123,
+ "SOLO@0 vs untransformed": 2.0818524624652555,
+ "stage1 geomean": 0.853238212429309,
+ "stage1 median": 0.9961589292651152,
+ "stage1 rejected": 6,
+ "lift SOLO@0 / stage1": 1.1850670583659213,
+ "LOOPer top-1 geomean": 0.7212599643786839,
+ "LOOPer median": 0.9666169704304618,
+ "LOOPer win/tie/loss vs expert": [
+  19,
+  61,
+  70
+ ],
+ "LOOPer legal picks slower than untransformed": 43,
+ "SOLO@0 / LOOPer": 1.4019140787330822,
+ "head-to-head SOLO better/tie/LOOPer better": [
+  69,
+  51,
+  30
+ ],
+ "symmetric SOLO@0": 1.0370977233757017,
+ "symmetric LOOPer": 0.756909527956073,
+ "symmetric ratio": 1.370173957482392,
+ "LOOPer worst kernels": [
+  [
+   "correlation",
+   0.123
+  ],
+  [
+   "2mm",
+   0.28
+  ],
+  [
+   "trmm",
+   0.347
+  ]
+ ],
+ "Fig1 best kernel": [
+  "3mm",
+  3.1499
+ ],
+ "Fig1 worst kernel": [
+  "adi",
+  0.3001
+ ],
+ "3mm per size": {
+  "LARGE": 6.68,
+  "MEDIUM": 1.87,
+  "MINI": 1.54,
+  "SMALL": 2.23,
+  "XLARGE": 7.27
+ },
+ "adi per size": {
+  "LARGE": 0.1,
+  "MEDIUM": 0.17,
+  "MINI": 1.71,
+  "SMALL": 1.0,
+  "XLARGE": 0.08
+ },
+ "SOLO@M at 1/2/5/20": [
+  1.0418,
+  1.0851,
+  1.1308,
+  1.2111
+ ],
+ "cost-model LOOPer top-M at 0/20": [
+  0.7213,
+  0.9146
+ ],
+ "execution-guided at 20": 0.8310848357789508,
+ "execution-guided first M reaching 0.98": 51,
+ "execution-guided search: mean min / max h / mean executions": [
+  15.812993288590604,
+  4.195860277777777,
+  59.557046979865774
+ ],
+ "SOLO@0 rejections by cause (7-seed mean)": {
+  "illegal": 20.0,
+  "semantically_invalid": 0.1,
+  "syntactically_invalid": 0.0
+ },
+ "over gcc: SOLO@0 / expert / Pluto": [
+  2.594789995500329,
+  2.5661910828549703,
+  2.0508072674006987
+ ],
+ "per kernel SOLO faster / tie / Pluto faster": [
+  19,
+  5,
+  6
+ ],
+ "LARGE: expert/Pluto, SOLO@0/expert": [
+  0.47719413352391593,
+  1.2015487200632435
+ ],
+ "XLARGE: expert/Pluto, SOLO@0/expert": [
+  0.3604401844929744,
+  0.9460498176475369
+ ],
+ "Pearl kernels: SOLO@0 over gcc on the 17 / on all 30": [
+  2.4457927653537483,
+  2.594789995500329
+ ]
+}
