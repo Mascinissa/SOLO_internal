@@ -19,8 +19,11 @@ Programs the representation cannot encode (e.g. PolyBench deriche) are skipped: 
 Only the measurements change; the model code does not.
 1. Re-time the expert's schedules and the untransformed programs (`solo.measure.performance` on the expert list),
    so the training targets reflect the new machine.
-2. Re-collect the stage-2 candidates (`solo.train.collect_candidates`), with a fresh TiraStore cache tag.
-3. Rerun stage 2 (`solo.pipeline`); stage 1 only needs retraining if the expert's schedules change.
+2. Retrain stage 1 on the re-ranked expert lists: `python -m solo.pipeline --out runs/new --only stage1`
+   (skip if the expert's best schedule per program did not change).
+3. Re-collect the stage-2 candidates of that stage-1 model (`solo.train.collect_candidates`, RUN = `runs/new/stage1`),
+   with a fresh TiraStore cache tag, and point `configs/data.yaml: measurements` at the new files.
+4. Run stage 2 from it: `python -m solo.pipeline --out runs/new --stage1 train` (stage 1 is skipped, already done).
 
 ## Use a different expert (another autoscheduler)
 Stage 1 needs, per training program, the expert's schedules ranked by runtime (`schedules_json`:

@@ -22,7 +22,8 @@ solo/train/           sft.py (stage 1) | collect_candidates.py -> build_targets/
 solo/infer/           predict.py (beam search; beam 1 = SOLO@0) | ranked.py (beam K with scores, for SOLO@M)
 solo/measure/         performance.py (compile + time), feasibility.py (legality); --local or Slurm
 solo/evaluation/      metrics.py (THE scoring rules) | policies.py (single_shot, filter_m, best_of_k)
-solo/pipeline.py      stage 2 end to end (and --from_checkpoint for inference only)
+solo/pipeline.py      training end to end: stage 1 (--stage1 train) -> stage-2 data -> stage 2 -> predict
+                      (--from_checkpoint for inference only)
 configs/              data.yaml (paths; data_root) | model.yaml | stage1_cloning.yaml | stage2_self_improve.yaml
 checkpoints/          stage1/ | stage2/seed0..6 (the paper's 7 seeds) | autoencoder/
 results/              frozen measurements behind the paper (gzipped JSON; schema in internal/export_results.py)
@@ -51,7 +52,8 @@ internal/             lab-only: relay/cluster tooling, LOOPer instrumentation, a
 ```bash
 pytest                                     # fast reproduction tests (~1 min; needs data_root)
 python paper/make_all.py                   # all paper numbers -> paper/out/numbers.json
-python -m solo.pipeline --out runs/s0 --seed 0                         # stage 2, 1 GPU, ~1 h
+python -m solo.pipeline --out runs/s0 --seed 0                         # stage 2 from checkpoints/stage1, 1 GPU, ~1 h
+python -m solo.pipeline --out runs/full --stage1 train --seed 0        # stage 1 (~70 min) then stage 2
 python -m solo.pipeline --out runs/p0 --from_checkpoint checkpoints/stage2/seed0 --eval_sets benchmarks
 python -m solo.measure.performance --exp_dir runs/s0 --eval_set benchmarks --beam_size 1 --local
 python -m solo.representation.build --generators gens.zip --out repr.pkl --mapping map.json
@@ -72,8 +74,9 @@ through the relay (`internal/relay/AGENT_GUIDE.md`): agents cannot call Slurm di
 
 ## Status and open threads (Dec 2026)
 - Camera-ready numbers final (see `internal/wrapup/CAMERA_READY_CHANGES.md`).
-- Stage-2 retraining reproduces the paper's seed-0 model bit-for-bit on an A100 (`docs/PROVENANCE.md`); GPU training
-  with this code is deterministic in practice (same data, seed, GPU type).
+- Stage-2 retraining reproduces the paper's seed-0 model bit-for-bit on an A100. Stage 1 retrained from scratch
+  gives the same training curve to ~1e-4 but not the same weights (an earlier software stack): PolyBench 0.842x
+  vs 0.853x (`docs/PROVENANCE.md`). Training is deterministic for a fixed GPU and software stack.
 - Known limitations / next steps: rejected predictions (~20 of 150 on PolyBench; dependence-aware decoding is the
   natural fix); selection gap (the beam holds much faster schedules than the one emitted first); one expert, one
   compiler, one benchmark suite.

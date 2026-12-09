@@ -1,10 +1,13 @@
-"""SOLO end-to-end pipeline: stage-2 data building -> self-improvement training -> single-shot predictions.
+"""SOLO end-to-end pipeline: stage 1 (cloning) -> stage-2 data building -> self-improvement -> single-shot predictions.
 
-    python -m solo.pipeline --out runs/seed0 --seed 0                 # full stage 2 from the shipped stage-1 checkpoint
+    python -m solo.pipeline --out runs/seed0 --seed 0                 # stage 2 from the paper's stage-1 checkpoint
+    python -m solo.pipeline --out runs/full --stage1 train --seed 0   # stage 1 from scratch, then stage 2
     python -m solo.pipeline --out runs/seed0 --only predict           # one step
     python -m solo.pipeline --out runs/smoke --smoke --device cpu     # 1-epoch wiring check
 
 Steps (each skipped if its output exists, unless --force):
+  stage1     behavioral cloning of the expert into OUT/stage1, + its beam-1 predictions  (solo.train.sft)
+             only with --stage1 train; by default stage 2 starts from checkpoints/stage1 (the paper's stage-1 model)
   targets    anchor targets: fastest measured schedule among the stage-1 model's beam-5 generations, the expert
              and the empty schedule                                       (solo.train.build_targets)
   candidates legal candidates with their runtime-graded rewards          (solo.train.build_candidates)
@@ -13,14 +16,19 @@ Steps (each skipped if its output exists, unless --force):
   train      one self-improvement pass from the stage-1 checkpoint       (solo.train.self_improve)
   predict    beam-1 predictions for the evaluation sets                  (solo.infer.predict)
 
-Configs: configs/data.yaml (paths, relative to data_root), configs/model.yaml, configs/stage2_self_improve.yaml.
-Stage 1 (cloning) is not rerun here: its checkpoint ships in checkpoints/stage1/. To retrain it, see solo.train.sft.
+Configs: configs/data.yaml (paths, relative to data_root), configs/model.yaml, configs/stage1_cloning.yaml,
+configs/stage2_self_improve.yaml. --seed applies to stage 2; stage 1 uses its config's seed (the paper's 7 stage-2
+seeds share one stage-1 model).
+
+Stage-2 measurements (configs/data.yaml: measurements) are the paper stage-1 model's own candidates, measured once.
+A retrained stage-1 model uses them as is only if it equals the paper's (it does on an A100, see docs/PROVENANCE.md);
+otherwise re-collect them for the new model (solo.train.collect_candidates) and point data.yaml at the new files.
 """
 import argparse, copy, os, subprocess, sys
 import yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STEPS = ["targets", "candidates", "illegal", "train", "predict"]
+STEPS = ["stage1", "targets", "candidates", "illegal", "train", "predict"]
 
 
 def load_yaml(p):
@@ -48,8 +56,12 @@ def main():
     ap.add_argument("--out", required=True, help="run directory (generated data + model + predictions)")
     ap.add_argument("--data_config", default=os.path.join(REPO, "configs/data.yaml"))
     ap.add_argument("--model_config", default=os.path.join(REPO, "configs/model.yaml"))
+    ap.add_argument("--stage1_config", default=os.path.join(REPO, "configs/stage1_cloning.yaml"))
     ap.add_argument("--stage_config", default=os.path.join(REPO, "configs/stage2_self_improve.yaml"))
     ap.add_argument("--data_root", default=None, help="overrides data_root in the data config")
+    ap.add_argument("--stage1", choices=["checkpoint", "train"], default="checkpoint",
+                    help="checkpoint: start stage 2 from --stage1_ckpt (default: the paper's); train: train stage 1 "
+                         "from scratch into OUT/stage1 and start stage 2 from it")
     ap.add_argument("--stage1_ckpt", default=os.path.join(REPO, "checkpoints/stage1/best_model.pt"))
     ap.add_argument("--stage1_vocab", default=os.path.join(REPO, "checkpoints/stage1/vocab.json"))
     ap.add_argument("--seed", type=int, default=None)
@@ -62,6 +74,7 @@ def main():
                     help="dir with a trained stage-2 model (last_model.pt + vocab.json), e.g. checkpoints/stage2/seed0: "
                          "skip training and only predict with it")
     args = ap.parse_args()
+    if args.only == "stage1": args.stage1 = "train"
 
     dcfg = load_yaml(args.data_config)
     root = args.data_root or dcfg["data_root"]
@@ -71,7 +84,11 @@ def main():
     training = load_yaml(args.stage_config)["training"]
     if args.seed is not None: training["seed"] = args.seed
     training["device"] = args.device
-    if args.smoke: training.update(epochs=1, warmup_epochs=0, calib_rank_warmup_epochs=0)
+    training1 = load_yaml(args.stage1_config)["training"]
+    training1["device"] = args.device
+    if args.smoke:
+        training.update(epochs=1, warmup_epochs=0, calib_rank_warmup_epochs=0)
+        training1.update(epochs=1, warmup_epochs=0)
 
     out = os.path.abspath(args.out); gen = os.path.join(out, "generated"); os.makedirs(gen, exist_ok=True)
     if args.from_checkpoint:
@@ -82,6 +99,21 @@ def main():
     f_targets, f_cands, f_illegal = (os.path.join(gen, n) for n in ("targets_runtime.json", "candidates_legal.json", "candidates_legality.json"))
     steps = [args.only] if args.only else STEPS
     todo = lambda step, path: step in steps and (args.force or not os.path.exists(path))
+
+    if args.stage1 == "train":
+        s1 = os.path.join(out, "stage1"); os.makedirs(s1, exist_ok=True)
+        with open(os.path.join(s1, "config.yaml"), "w") as f:
+            yaml.safe_dump({"model": copy.deepcopy(model), "training": training1, "data": data}, f, sort_keys=False)
+        if todo("stage1", os.path.join(s1, "results.json")):
+            run("solo.train.sft", "--exp_dir", s1)
+        if "stage1" in steps:
+            for es in args.eval_sets:
+                if args.force or not os.path.exists(os.path.join(s1, f"eval_predictions_{es}_BS1.json")):
+                    run("solo.infer.predict", "--exp_dir", s1, "--ckpt_name", "best_model.pt", "--eval_set", es,
+                        "--beam_size", 1, "--device", args.device)
+        args.stage1_ckpt, args.stage1_vocab = os.path.join(s1, "best_model.pt"), os.path.join(s1, "vocab.json")
+        print("[stage1] stage 2 starts from", args.stage1_ckpt, "; stage-2 measurements:", meas["onpolicy_bs5_json"],
+              "(the paper stage-1 model's candidates; see the module docstring)", flush=True)
 
     if todo("targets", f_targets):
         run("solo.train.build_targets", "--onpolicy", meas["onpolicy_bs5_json"], "--bsinit", meas["bsinit_json"],

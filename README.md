@@ -17,7 +17,7 @@ timed executions per program (SOLO@5, 1.13x).
 | `solo/infer/` | single-shot prediction (`predict.py`), ranked beams for SOLO@M (`ranked.py`) |
 | `solo/measure/` | compile, check and time schedules with TiraLib (locally or on a Slurm cluster) |
 | `solo/evaluation/` | the scoring rules (`metrics.py`) and deployment policies (`policies.py`) |
-| `solo/pipeline.py` | stage 2 end to end, from the stage-1 checkpoint |
+| `solo/pipeline.py` | training end to end: stage 1 (`--stage1 train`), stage-2 data, stage 2, predictions |
 | `configs/` | data paths, model, stage-1 and stage-2 settings (the paper's) |
 | `checkpoints/` | stage 1, the 7 paper seeds of the final model, the computation autoencoder |
 | `results/` | frozen measurements behind every PolyBench number in the paper |
@@ -38,8 +38,10 @@ bash paper/plots/plot_all.sh        # -> paper/out/*.pdf
 python -m solo.pipeline --out runs/paper_seed0 --from_checkpoint checkpoints/stage2/seed0 --eval_sets benchmarks --device cuda:0
 #    -> runs/paper_seed0/eval_predictions_benchmarks_BS1.json
 
-# 3. Retrain stage 2 for one seed from the stage-1 checkpoint (1 GPU, ~1 h)
+# 3. Retrain stage 2 for one seed from the paper's stage-1 checkpoint (1 GPU, ~1 h)
 python -m solo.pipeline --out runs/seed0 --seed 0
+#    or both stages from scratch: stage 1 (~70 min) into runs/full/stage1, then stage 2 from it
+python -m solo.pipeline --out runs/full --stage1 train --seed 0
 
 # 4. Time schedules (needs TiraLib + Tiramisu at the pinned versions, DEPENDENCIES.md)
 python -m solo.measure.performance --exp_dir runs/seed0 --eval_set benchmarks --beam_size 1 --local

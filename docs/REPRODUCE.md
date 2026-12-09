@@ -31,10 +31,16 @@ Pearl's own numbers (from Pearl's authors). Their sources are listed in the inte
 python -m solo.pipeline --out runs/paper_seed0 --from_checkpoint checkpoints/stage2/seed0 --device cuda:0
 # stage 2 from the shipped stage-1 checkpoint (~1 h on one A100); seeds 0..6 in the paper
 python -m solo.pipeline --out runs/seed0 --seed 0 --device cuda:0
-# stage 1 (behavioral cloning) from scratch, if you want it too (~2 h): see solo/train/sft.py and configs/stage1_cloning.yaml
+# stage 1 (behavioral cloning) from scratch (~80 min), then stage 2 from it (~1 h)
+python -m solo.pipeline --out runs/full --stage1 train --seed 0 --device cuda:0
 ```
-GPU training is not bitwise deterministic; a retrained seed lands within the paper's seed spread (7-seed std:
-0.013 on PolyBench), not on the exact same numbers.
+Training is deterministic for a given GPU and software stack. On an A100 with the stack in `requirements.txt`, stage 2
+reproduces the paper's seed-0 model bit-for-bit. Stage 1 was trained on an earlier stack: retraining it follows the
+original losses to about 1e-4 and gives a model with the same best epoch and validation loss but not the same weights
+(PolyBench: 0.842x vs the paper's 0.853x, 6/150 rejected in both; see docs/PROVENANCE.md).
+Note: the stage-2 measurements in the data release are the paper's stage-1 model's candidates. A retrained stage-1
+model can use them as is (that is what the command above does). To train a different stage-1 model, collect its
+candidates again (below).
 
 ## Level 3: timing schedules
 

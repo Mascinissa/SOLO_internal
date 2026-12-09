@@ -6,6 +6,8 @@ need this to re-collect, e.g. for a new compiler, expert or machine):
   onPolicy_training_feasibility_BS15.json      {prog: {sched: "Runnable" | "invalid/illegal"}}
   performance_results_training_BSinit.json     {prog: {"": <evaluator record of the untransformed program>}}
 where t = minimum over the timed runs (the measurement policy of the paper's training data) and null = rejected.
+expert_top5 holds the expert's top 5 and the untransformed program "", re-timed, minus those > 10% slower than the
+fastest of them.
 
 Workflow (each step is a separate command; the measurements are the expensive part, run them on a cluster):
   1. decode   python -m solo.infer.predict --exp_dir RUN --ckpt_name best_model.pt --eval_set training --beam_size 5
@@ -46,10 +48,12 @@ def convert(exp_dir, out_dir, k=5):
     perf, init, feas = {}, {}, {}
     for p in r5:
         ex = rx.get(p, {})
-        perf[p] = {"expert_top5": {s: t for s, rec in ex.items() if s != "" and (t := _min_time(rec)) is not None},
+        # the expert's re-timed top-k plus the untransformed program (""), keeping those within 10% of the fastest
+        # (the logic of the original notebook, baseline_repro_claudeExp71v33_20260620_154841/OnPol_json_gen1.ipynb)
+        expert = {s: t for s, rec in ex.items() if (t := _min_time(rec)) is not None}
+        best = min(expert.values(), default=None)
+        perf[p] = {"expert_top5": {s: t for s, t in expert.items() if best / t >= 0.90} if best else {},
                    "BS5_predictions": {s: _min_time(rec) for s, rec in r5[p].items()}}
-        if not perf[p]["expert_top5"] and "" in ex:      # no expert schedule ran: the untransformed program stands in
-            perf[p]["expert_top5"] = {"": _min_time(ex[""])}
         if "" in ex: init[p] = {"": ex[""]}
     for p, v in f15.items():
         feas[p] = {s: ("Runnable" if rec.get("is_runnable") else "invalid/illegal") for s, rec in v.items()}
