@@ -14,7 +14,7 @@ EXCLUDE='^(internal/|scripts/gpu_reproduction_check\.sh|docs/PROVENANCE\.md|AGEN
 cd "$SRC" && git ls-files | grep -v -E "$EXCLUDE" | while read -r f; do mkdir -p "$DST/$(dirname "$f")"; cp -p "$f" "$DST/$f"; done
 
 # public data_root: the downloaded data release, next to the repo
-sed -i -E 's#^data_root: .*#data_root: data   # the data release (see README); relative to the repo root#' "$DST/configs/data.yaml"
+sed -i -E 's|^data_root: .*|data_root: data   # the data release (see README); relative to the repo root|' "$DST/configs/data.yaml"
 
 # checks
 cd "$DST"

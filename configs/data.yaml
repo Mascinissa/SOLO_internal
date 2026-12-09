@@ -1,5 +1,5 @@
 # Input data. Every path is relative to `data_root` (set it on the command line or here).
-# Internal checkout: data_root = /workspace/verbose-enigma (the files below exist there under these names).
+# Lab checkout: data_root is set below (internal/README.md); public release: the unpacked data release.
 data_root: /workspace/verbose-enigma
 data:
   # program representations (output of the representation pipeline, solo/representation)
