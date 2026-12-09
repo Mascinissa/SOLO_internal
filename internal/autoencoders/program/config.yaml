@@ -1,0 +1,24 @@
+
+
+data:
+  pretraining_zip:
+    - "../computation_autoencoder/data/sample_pretraining_programs.zip"
+    - "../computation_autoencoder/data/sample_pretraining_programs_part2.zip"
+  splits_json: "../computation_autoencoder/data/sample_data_split_pretrain.json"
+  computation_embeddings:
+    - "../computation_autoencoder/experiments/comp_ae_sample_test_20260415_172803/sample_pretraining_programs_embedding_comp_ae_sample_test.pkl"
+    - "../computation_autoencoder/experiments/comp_ae_sample_test_20260415_172803/sample_pretraining_programs_part2_embedding_comp_ae_sample_test.pkl"
+
+model:
+  in_dim: 88
+  hidden_dim: 512    # Updated from 96
+  num_heads: 8
+  num_layers: 8
+  
+training:
+  device: "cuda:2"
+  batch_size: 1024
+  lr: 0.001          # Updated from 0.0001
+  epochs_initial: 10 # Updated from 1500
+  epochs_post: 0     # Updated from 1500 to match their single-phase training
+

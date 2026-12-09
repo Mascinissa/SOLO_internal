@@ -1,0 +1,21 @@
+
+
+data:
+  pretraining_zip: "/scratch/mm12191/test_autoencoders/verbose-enigma/autoEncoders/data/annotCcpZip_batch_9000000-9300000x5.zip"
+  # pretraining_zip: "/scratch/mm12191/test_autoencoders/verbose-enigma/autoEncoders/data/sample_pretraining_programs.zip"
+  splits_json: "/scratch/mm12191/test_autoencoders/verbose-enigma/autoEncoders/data/splitJson_batch_9000000-9300000x5.json"
+  # splits_json: "/scratch/mm12191/test_autoencoders/verbose-enigma/autoEncoders/data/sample_data_split_pretrain.json"
+  # This can be overridden by argparse during representation generation or evaluation
+
+model:
+  in_dim: 64
+  hidden_dim: 60
+  num_heads: 4
+  num_layers: 4
+
+training:
+  device: "cuda:0"
+  batch_size: 1024
+  lr: 0.0001
+  epochs_initial: 300
+  epochs_post: 300

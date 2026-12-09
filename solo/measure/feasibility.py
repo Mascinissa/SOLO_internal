@@ -276,7 +276,7 @@ def main():
     parser.add_argument("--tirastore_path", type=str, default=None, help="Path to tirastore library (Worker only, passed automatically)")
     parser.add_argument("--tirastore_db_path", type=str, default=None, help="Path to tirastore DB file (Worker only, passed automatically)")
     parser.add_argument("--tirastore_source_project", type=str, default=None, help="TiraStore source_project tag (Worker only, passed automatically)")
-    parser.add_argument("--use_c2_reservation", action="store_true", help="Use 'c2' reservation for Slurm jobs")
+    parser.add_argument("--use_c2_reservation", action="store_true", help="Use the Slurm reservation named by $SOLO_SLURM_RESERVATION (lab: c2)")
     parser.add_argument("--local", action="store_true",
                         help="Check legality in this process instead of submitting Slurm jobs (no cluster needed)")
 
@@ -366,13 +366,14 @@ def main():
                 "mem": "100G",
                 "output": str(tmp_dir / f"worker_{i}.log"),
                 "error": str(tmp_dir / f"worker_{i}_err.log"),
-                "exclude": "dn105",
+                "exclude": os.environ.get("SOLO_SLURM_EXCLUDE"),
                 "time": "7-0:00:00",
                 "export": "ALL",
             }
             if args.use_c2_reservation:
-                slurm_kwargs["reservation"] = "c2"
+                slurm_kwargs["reservation"] = os.environ.get("SOLO_SLURM_RESERVATION", "c2")
             
+            slurm_kwargs = {k: v for k, v in slurm_kwargs.items() if v is not None}   # unset env -> option omitted
             slurm = Slurm(**slurm_kwargs)
             
             raw_zips_str = " ".join(raw_data_zip_files)
