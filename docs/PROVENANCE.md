@@ -30,6 +30,12 @@ data in this repo:
 - **deriche** (SOLO cannot represent it) counts as the untransformed program everywhere: all numbers are over 150 programs.
 - **Execution-guided curve** (Fig 2) measured from the expert's own search log, not interpolated.
 
-## Verification still to run
-- GPU stage-2 retraining (seed 0) with the reconstructed config: compare first-epoch losses with the paper run's log,
-  then score on the cluster (expected within seed noise of the 7 paper seeds). See `scripts/gpu_reproduction_check.sh`.
+## GPU reproduction (2026-12-09, one A100, `scripts/gpu_reproduction_check.sh`)
+- **Inference**: the paper's seed-0 checkpoint reproduces the paper's 145/145 PolyBench beam-1 predictions.
+- **Training**: stage 2 for seed 0 from `checkpoints/stage1` with `configs/stage2_self_improve.yaml` and the
+  regenerated stage-2 data reproduces the paper run **exactly**: all 18 epochs' logged losses match to 4 decimals, and
+  the final weights are identical to `checkpoints/stage2/seed0` (max |difference| 0.0; the files differ only in stored
+  config paths). Its synthetic-set predictions match the paper's on 2,133/2,133 programs; on PolyBench it matches on
+  the 140 unchanged programs, and differs only on gemver/gramschmidt, whose inputs were rebuilt for the camera-ready.
+- **GPU vs CPU picks** on the 10 rebuilt programs (seed 0): 9/10 identical to the CPU picks used for the camera-ready
+  numbers; gemver_MEDIUM differs (GPU adds a Tile2D on x_temp). The camera-ready numbers use the CPU picks.

@@ -72,7 +72,8 @@ through the relay (`internal/relay/AGENT_GUIDE.md`): agents cannot call Slurm di
 
 ## Status and open threads (Dec 2026)
 - Camera-ready numbers final (see `internal/wrapup/CAMERA_READY_CHANGES.md`).
-- Stage-2 retraining with the reconstructed config: checked on GPU for seed 0 (see `docs/PROVENANCE.md`).
+- Stage-2 retraining reproduces the paper's seed-0 model bit-for-bit on an A100 (`docs/PROVENANCE.md`); GPU training
+  with this code is deterministic in practice (same data, seed, GPU type).
 - Known limitations / next steps: rejected predictions (~20 of 150 on PolyBench; dependence-aware decoding is the
   natural fix); selection gap (the beam holds much faster schedules than the one emitted first); one expert, one
   compiler, one benchmark suite.
