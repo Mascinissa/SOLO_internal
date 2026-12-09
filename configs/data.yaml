@@ -1,0 +1,24 @@
+# Input data. Every path is relative to `data_root` (set it on the command line or here).
+# Internal checkout: data_root = /workspace/verbose-enigma (the files below exist there under these names).
+data_root: /workspace/verbose-enigma
+data:
+  # program representations (output of the representation pipeline, solo/representation)
+  program_representation_pkls:
+    - autoEncoders/program_autoencoder/experiments/baseline_pretrain_1.5m_20260418_111226/progRepr_1012000-1136591-108k.pkl
+    - autoEncoders/program_autoencoder/experiments/baseline_pretrain_1.5m_20260418_111226/progRepr_1000000-1011600-42k.pkl
+  splits_json: data/splitFile_1000000-1136591.json
+  # expert (LOOPer execution-guided) schedules + comp-level name mapping, training programs
+  schedules_json: data/topScheds_1000000-1136591_compMap_autoSkewUnroll.json
+  custom_eval_sets:
+    perfSet2k:
+      schedules_json: data/topScheds_perfSet2k_1136919-1139519_compMap_TiralibRun-TiralibRank_autoSkewUnroll.json
+      program_representation_pkl: autoEncoders/program_autoencoder/experiments/baseline_pretrain_1.5m_20260418_111226/progRepr_perfSet2k_1136919-1139519_2k.pkl
+    benchmarks:
+      # camera-ready PolyBench inputs: original representation, gemver + gramschmidt rebuilt from the executed sources
+      schedules_json: wrapup_links/topScheds_benchmarks_PlB-OMP_v3mapping.json
+      program_representation_pkl: wrapup_links/progRepr_benchmarks_v3.pkl
+# stage-2 measurements (the cloning model's own candidates, compiled + timed once, offline)
+measurements:
+  onpolicy_bs5_json: data/onPolicy_training_perf_measurments_BS5.json        # beam-5 generations + runtimes
+  bsinit_json: data/performance_results_training_BSinit.json                  # untransformed runtimes
+  feasibility_bs15_json: data/onPolicy_training_feasibility_BS15.json         # beam-15 legality labels

@@ -1,0 +1,18 @@
+# Stage 1: behavioral cloning of the expert (solo/train/sft.py). Paper checkpoint: checkpoints/stage1/best_model.pt
+training:
+  batch_size: 1024
+  lr: 5.0e-4
+  weight_decay: 0.1
+  epochs: 250
+  warmup_epochs: 5
+  grad_clip: 1.0
+  device: cuda:0
+  num_workers: 4
+  use_amp: true
+  max_schedules_per_program: 1
+  rdrop_alpha: 1.0
+  aux_tgt_type_weight: 0.05
+  label_smoothing: 0.0
+  seed: 0
+  early_stop_patience: 50
+  early_stop_min_delta: 0.0005

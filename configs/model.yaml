@@ -1,0 +1,12 @@
+# Model architecture (~1.95M parameters). Same for every stage.
+model:
+  d_model: 112
+  nhead: 4
+  num_encoder_layers: 5
+  num_decoder_layers: 5
+  dim_feedforward: 448
+  dropout: 0.15
+  emb_dropout: 0.1
+  src_mlp_hidden: 160
+  aux_tgt_type_classes: 5      # stage 1 only (0 special, 1 comp, 2 op, 3 L, 4 int); stage 2 drops the aux head
+  max_pos_len: 512
