@@ -1,7 +1,8 @@
 """The stage-2 data builders reproduce the exact training inputs of the paper's runs.
 
-Reference files (used by foldin_l1_s0..s6): relabel_runtime_v1.json (anchors), calib_v1.json (legal candidates),
-calib_v1_legality_hardSFT.json (legal + illegal candidates). Needs the internal data_root; ~1 min (+ the illegal
+Reference files (the inputs of the paper runs foldin_l1_s0..s6), in the data release under stage2/reference/:
+targets.json (anchors), candidates.json (legal candidates), candidates_with_illegal.json (legal + illegal). Needs the
+data release (data_root); ~1 min (+ the illegal
 step, which scores ~210k candidates with the stage-1 model: ~minutes on GPU, longer on CPU -> marked slow).
 Run: pytest tests/test_stage2_data.py [-m slow]"""
 import json, os, subprocess, sys, tempfile
@@ -9,13 +10,13 @@ import pytest, yaml
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DCFG = yaml.safe_load(open(os.path.join(REPO, "configs/data.yaml")))
-ROOT = os.environ.get("SOLO_DATA_ROOT", DCFG["data_root"])
+ROOT = os.path.join(REPO, os.environ.get("SOLO_DATA_ROOT", DCFG["data_root"]))
 P = lambda rel: os.path.join(ROOT, rel)
 M = {k: P(v) for k, v in DCFG["measurements"].items()}
-REF = {"targets": P("data/relabel_runtime_v1.json"), "candidates": P("data/calib_v1.json"),
-       "illegal": P("data/calib_v1_legality_hardSFT.json")}
+REF = {"targets": P("stage2/reference/targets.json"), "candidates": P("stage2/reference/candidates.json"),
+       "illegal": P("stage2/reference/candidates_with_illegal.json")}
 pytestmark = pytest.mark.skipif(not all(os.path.exists(f) for f in [*M.values(), *REF.values()]),
-                                reason="internal data_root not available")
+                                reason="data release (data_root) not available")
 OUT = tempfile.mkdtemp(prefix="solo_test_", dir=os.environ.get("SOLO_TMP") or os.makedirs(os.path.join(REPO, ".test_tmp"), exist_ok=True) or os.path.join(REPO, ".test_tmp"))
 
 def run(module, *a):

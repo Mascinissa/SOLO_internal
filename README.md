@@ -56,10 +56,17 @@ pytest -m slow    # + illegal-candidate builder (minutes on GPU)
 
 ## Data
 
-The training data come from LOOPerSet (LOOPer's execution-guided search traces on synthetic programs). The data
-release adds the program representations, the stage-2 measurements of the stage-1 model's own candidates, the
-expert schedules for the evaluation sets, and the PolyBench sources that were timed. Paths are set in
-`configs/data.yaml` relative to `data_root`.
+Everything beyond the frozen `results/` (training, inference on new sets, timing) reads the data release: two
+archives attached to this repository's GitHub release. Unpack them in the repo root; `configs/data.yaml` expects
+`solo-data/`:
+
+```bash
+tar xzf solo-data-core.tar.gz       # ~1 GB unpacked: representations, splits, expert schedules, stage-2 measurements
+tar xzf solo-data-sources.tar.gz    # program sources to compile and time (generator .cpp files; PolyBench as executed)
+```
+`solo-data/README.md` describes the layout; `MANIFEST.tsv` has md5 sums. The synthetic programs come from LOOPerSet
+(LOOPer's execution-guided search traces); the release keeps only what SOLO reads. Timing schedules also needs the
+Tiramisu toolchain: set `tools.tiralib_path` in `configs/data.yaml` (DEPENDENCIES.md).
 
 ## Citation and license
 

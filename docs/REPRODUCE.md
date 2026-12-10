@@ -27,7 +27,8 @@ Pearl's own numbers (from Pearl's authors). Their sources are listed in the inte
 ## Level 2: the models (GPU)
 
 ```bash
-# inference with a paper checkpoint (exactly reproduces the paper's predictions on an A100)
+# inference with a paper checkpoint (exactly reproduces the paper's predictions on an A100; on CPU, floating-point
+# differences flip near-tied beams: 137/145 PolyBench picks equal the GPU ones for seed 0)
 python -m solo.pipeline --out runs/paper_seed0 --from_checkpoint checkpoints/stage2/seed0 --device cuda:0
 # stage 2 from the shipped stage-1 checkpoint (~1 h on one A100); seeds 0..6 in the paper
 python -m solo.pipeline --out runs/seed0 --seed 0 --device cuda:0

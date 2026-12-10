@@ -4,6 +4,7 @@
 |---|---|---|
 | `registry/paper_numbers.yaml` | every paper number -> run folders, results file, script, metric | start here to trace or reproduce a number |
 | `wrapup/` | the Dec-2026 numbers audit: `NUMBERS_LEDGER.md` (evidence per number), `CAMERA_READY_CHANGES.md` (what changed in the paper and why), `WRAPUP_MASTER_PLAN.md`, and the audit scripts (`final_pass/`, `fig2_expertrun/`, `rebuild_repr/`, `frontier_v3/`) | the audit scripts read the research workspace directly; the public versions are `paper/` + `results/` |
+| `make_data_release.py` | builds the data release (`data_root`, lab copy `/workspace/solo_data`) from the research workspace, and with `--archive` the two upload archives (`solo-data-core.tar.gz`, `solo-data-sources.tar.gz`) | MANIFEST.tsv maps release names to original names + md5 |
 | `export_results.py` | rebuilds `results/` from the research workspace | rerun only if the underlying evaluations change |
 | `relay/` | Slurm evaluation relay: agents in the GPU container submit performance / feasibility evaluations to a runner on the login node (`AGENT_GUIDE.md`) | the runner must be started by a human on the login node |
 | `looper_timing/` | LOOPer instrumentation (per-step search logging, top-k execution) and the timing campaigns behind Fig 3 / the cost-model curve | C++ changes live in the Tiramisu tree (see its README); rebuild with `rebuild_autoscheduler.sh` |

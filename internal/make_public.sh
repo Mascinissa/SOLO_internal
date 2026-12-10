@@ -13,8 +13,12 @@ mkdir -p "$DST"
 EXCLUDE='^(internal/|scripts/gpu_reproduction_check\.sh|docs/PROVENANCE\.md|AGENTS\.md)'
 cd "$SRC" && git ls-files | grep -v -E "$EXCLUDE" | while read -r f; do mkdir -p "$DST/$(dirname "$f")"; cp -p "$f" "$DST/$f"; done
 
-# public data_root: the downloaded data release, next to the repo
-sed -i -E 's|^data_root: .*|data_root: data   # the data release (see README); relative to the repo root|' "$DST/configs/data.yaml"
+# public data_root: the data release unpacked in the repo root; tool paths left for the user
+sed -i -E -e 's|^data_root: .*|data_root: solo-data   # the data release (see README), relative to the repo root|' \
+  -e 's|^(  tiralib_path:).*|\1 ""          # TiraLib checkout at the pinned commit (DEPENDENCIES.md)|' \
+  -e 's|^(  tirastore_path:).*|\1 ""        # optional measurement cache: TiraStore checkout ...|' \
+  -e 's|^(  tirastore_db_path:).*|\1 ""     # ... and its database|' \
+  -e 's|^(  tirastore_source_project:).*|\1 ""|' "$DST/configs/data.yaml"
 
 # checks
 cd "$DST"

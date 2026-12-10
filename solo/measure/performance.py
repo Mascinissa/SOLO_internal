@@ -564,6 +564,9 @@ def main():
         config = {}
 
     tiralib_path = args.tiralib_path or config.get('tiralib_path', '')
+    if not tiralib_path:
+        sys.exit("No TiraLib path: set tools.tiralib_path in configs/data.yaml (copied into the run's config.yaml) "
+                 "or pass --tiralib_path. See DEPENDENCIES.md.")
     raw_data_zip_files = args.raw_data_zip_files or config.get('data', {}).get('raw_data_zip_files', [])
     tirastore_path = args.tirastore_path if args.tirastore_path is not None else config.get('tirastore_path', '')
     tirastore_db_path = args.tirastore_db_path if args.tirastore_db_path is not None else config.get('tirastore_db_path', '')

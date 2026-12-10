@@ -58,7 +58,7 @@ python -m solo.pipeline --out runs/p0 --from_checkpoint checkpoints/stage2/seed0
 python -m solo.measure.performance --exp_dir runs/s0 --eval_set benchmarks --beam_size 1 --local
 python -m solo.representation.build --generators gens.zip --out repr.pkl --mapping map.json
 ```
-Data: `configs/data.yaml` -> `data_root` (lab: `/workspace/verbose-enigma`). Cluster evaluation in the lab goes
+Data: `configs/data.yaml` -> `data_root` = the data release (lab copy: `/workspace/solo_data`, built by `internal/make_data_release.py` from `/workspace/verbose-enigma`). Cluster evaluation in the lab goes
 through the relay (`internal/relay/AGENT_GUIDE.md`): agents cannot call Slurm directly.
 
 ## Task recipes

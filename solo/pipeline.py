@@ -77,9 +77,10 @@ def main():
     if args.only == "stage1": args.stage1 = "train"
 
     dcfg = load_yaml(args.data_config)
-    root = args.data_root or dcfg["data_root"]
+    root = os.path.join(REPO, args.data_root or dcfg["data_root"])   # a relative data_root is relative to the repo
     data = resolve(dcfg["data"], root)
     meas = resolve(dcfg["measurements"], root)
+    tools = dcfg.get("tools") or {}   # TiraLib / TiraStore paths, copied into each run's config for solo.measure
     model = load_yaml(args.model_config)["model"]
     training = load_yaml(args.stage_config)["training"]
     if args.seed is not None: training["seed"] = args.seed
@@ -103,7 +104,7 @@ def main():
     if args.stage1 == "train":
         s1 = os.path.join(out, "stage1"); os.makedirs(s1, exist_ok=True)
         with open(os.path.join(s1, "config.yaml"), "w") as f:
-            yaml.safe_dump({"model": copy.deepcopy(model), "training": training1, "data": data}, f, sort_keys=False)
+            yaml.safe_dump({**tools, "model": copy.deepcopy(model), "training": training1, "data": data}, f, sort_keys=False)
         if todo("stage1", os.path.join(s1, "results.json")):
             run("solo.train.sft", "--exp_dir", s1)
         if "stage1" in steps:
@@ -130,7 +131,7 @@ def main():
             "--score_ckpt", args.stage1_ckpt, "--len_penalty", training["len_penalty"],
             "--n_illegal", training["calib_maxi"], "--device", args.device, "--out", f_illegal)
 
-    cfg = {"model": copy.deepcopy(model),
+    cfg = {**tools, "model": copy.deepcopy(model),
            "training": dict(training, warm_start_ckpt=args.stage1_ckpt, fixed_vocab_json=args.stage1_vocab),
            "data": dict(data, anchor_file=f_targets, calib_file=f_illegal)}
     with open(os.path.join(out, "config.yaml"), "w") as f:
