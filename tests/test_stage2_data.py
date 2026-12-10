@@ -19,6 +19,12 @@ pytestmark = pytest.mark.skipif(not all(os.path.exists(f) for f in [*M.values(),
                                 reason="data release (data_root) not available")
 OUT = tempfile.mkdtemp(prefix="solo_test_", dir=os.environ.get("SOLO_TMP") or os.makedirs(os.path.join(REPO, ".test_tmp"), exist_ok=True) or os.path.join(REPO, ".test_tmp"))
 
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup():
+    yield
+    import shutil; shutil.rmtree(OUT, ignore_errors=True)
+
 def run(module, *a):
     subprocess.run([sys.executable, "-m", module, *map(str, a)], check=True, cwd=REPO, capture_output=True)
 
