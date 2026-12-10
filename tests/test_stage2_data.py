@@ -1,6 +1,6 @@
 """The stage-2 data builders reproduce the exact training inputs of the paper's runs.
 
-Reference files (the inputs of the paper runs foldin_l1_s0..s6), in the data release under stage2/reference/:
+Reference files (the inputs of the paper's 7 stage-2 runs), in the data release under stage2/reference/:
 targets.json (anchors), candidates.json (legal candidates), candidates_with_illegal.json (legal + illegal). Needs the
 data release (data_root); ~1 min (+ the illegal
 step, which scores ~210k candidates with the stage-1 model: ~minutes on GPU, longer on CPU -> marked slow).

@@ -1,8 +1,8 @@
 """Program -> model input. Turns Tiramisu programs into the representation SOLO reads, plus the comp-level name
 mapping (compNN <-> computation name) that the model's schedules use.
 
-    python -m solo.representation.build --annotations annots.zip --out progRepr.pkl --mapping mapping.json
-    python -m solo.representation.build --generators gens.zip --out progRepr.pkl --mapping mapping.json   # extracts annotations first (TiraLib)
+    python -m solo.representation.build --annotations annots.zip --out representations.pkl --mapping mapping.json
+    python -m solo.representation.build --generators gens.zip --out representations.pkl --mapping mapping.json   # extracts annotations first (TiraLib)
 
 Pipeline (the one that built the paper's inputs):
   1. annotations  TiraLib/Tiramisu program annotation of each generator (loops, computations, accesses, expressions)

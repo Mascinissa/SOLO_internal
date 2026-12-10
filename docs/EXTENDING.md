@@ -7,7 +7,7 @@ swaps one of them. Read `docs/PITFALLS.md` first.
 ## Schedule new programs (no retraining)
 1. Write Tiramisu generators (`<prog>/<prog>_generator.cpp`, plus `<prog>_init.h` for PolyBench-style timing), zip them.
 2. Build the model input and name mapping:
-   `python -m solo.representation.build --generators gens.zip --out progRepr.pkl --mapping mapping.json`
+   `python -m solo.representation.build --generators gens.zip --out representations.pkl --mapping mapping.json`
    (extract annotations with the pinned Tiramisu build, DEPENDENCIES.md).
 3. Add an evaluation set to `configs/data.yaml` (`custom_eval_sets.<name>`: `program_representation_pkl`, and a
    `schedules_json` with `mapping_dict` from step 2; its expert entries can be empty if there is no expert).

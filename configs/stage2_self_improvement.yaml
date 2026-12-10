@@ -1,5 +1,5 @@
 # Stage 2: self-improvement, one pass from the stage-1 checkpoint (solo/train/self_improvement.py).
-# These are the settings of the paper's runs (foldin_l1_s0..s6), reconstructed from their training logs and the
+# These are the settings of the paper's 7 runs (checkpoints/stage2/), reconstructed from their training logs and the
 # complete config of the Sept-5 ablation runs, which reused the reference recipe (see docs/PROVENANCE.md).
 training:
   batch_size: 128

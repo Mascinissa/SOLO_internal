@@ -26,10 +26,10 @@ def load(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--top5_runtimes", default="../data/onPolicy_training_perf_measurments_BS5.json")
-    ap.add_argument("--untransformed_runtimes", default="../data/performance_results_training_BSinit.json")
-    ap.add_argument("--expert", default="../data/topScheds_1000000-1136591_compMap_autoSkewUnroll.json")
-    ap.add_argument("--vocab", default="sft_baseline/vocab.json")
+    ap.add_argument("--top5_runtimes", required=True)
+    ap.add_argument("--untransformed_runtimes", required=True)
+    ap.add_argument("--expert", required=True)
+    ap.add_argument("--vocab", required=True, help="the stage-1 model's vocab.json")
     ap.add_argument("--min_spread", type=float, default=0.02,
                     help="keep program only if log(max reward)-log(min reward) >= this.")
     ap.add_argument("--pool", choices=["bs5", "both"], default="bs5",
@@ -71,7 +71,7 @@ def main():
         if it is None:
             skipped += 1
             continue
-        # expert time (same-mechanism, from on-policy expert_top5; fall back to topScheds)
+        # expert time (same mechanism: from the re-timed expert_top5; fall back to the expert file)
         exp_times = [t for t in d.get("expert_top5", {}).values() if t is not None]
         et = min(exp_times) if exp_times else (tps.get(prog, [[None, None]])[0][1])
         if et is None:

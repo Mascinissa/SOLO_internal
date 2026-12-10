@@ -63,10 +63,10 @@ def score_batch(model, vocab, pad_id, srcs, tok_lists, lenp, device):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--legal_set", default="../data/calib_v1.json", help="LEGAL calibration file (calib_v1)")
-    ap.add_argument("--top15_legality", default="../data/onPolicy_training_feasibility_BS15.json")
-    ap.add_argument("--top5_runtimes", default="../data/onPolicy_training_perf_measurments_BS5.json")
-    ap.add_argument("--vocab", default="sft_baseline/vocab.json")
+    ap.add_argument("--legal_set", required=True, help="the legal set (solo.train.build_legal_set output)")
+    ap.add_argument("--top15_legality", required=True)
+    ap.add_argument("--top5_runtimes", required=True)
+    ap.add_argument("--vocab", required=True, help="the stage-1 model's vocab.json")
     ap.add_argument("--model_config", required=True, help="config.yaml with model dims + data.program_representation_pkls")
     ap.add_argument("--stage1_ckpt", required=True, help="SFT warm-start ckpt whose selection score ranks the illegals")
     ap.add_argument("--length_exponent", type=float, default=0.6)

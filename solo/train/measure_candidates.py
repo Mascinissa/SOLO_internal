@@ -1,10 +1,11 @@
 """Stage-2 data collection: measure the stage-1 model's own candidates once, offline.
 
-This produced the three measurement files the paper's stage 2 consumes (shipped in the data release, so you only
-need this to re-collect, e.g. for a new compiler, expert or machine):
-  onPolicy_training_perf_measurments_BS5.json  {prog: {"expert_top5": {sched: t}, "BS5_predictions": {sched: t|null}}}
-  onPolicy_training_feasibility_BS15.json      {prog: {sched: "Runnable" | "invalid/illegal"}}
-  performance_results_training_BSinit.json     {prog: {"": <evaluator record of the untransformed program>}}
+Writes the three measurement files stage 2 consumes, with the data release's names (the release ships the paper's;
+you only need this to re-collect, e.g. for a new stage-1 model, compiler, expert or machine; then point
+configs/data.yaml: stage2_measurements at them):
+  top5_runtimes.json            {prog: {"expert_top5": {sched: t}, "BS5_predictions": {sched: t|null}}}
+  top15_legality.json           {prog: {sched: "Runnable" | "invalid/illegal"}}
+  untransformed_runtimes.json   {prog: {"": <evaluator record of the untransformed program>}}
 where t = minimum over the timed runs (the measurement policy of the paper's training data) and null = rejected.
 expert_top5 holds the expert's top 5 and the untransformed program "", re-timed, minus those > 10% slower than the
 fastest of them.
@@ -49,7 +50,7 @@ def convert(exp_dir, out_dir, k=5):
     for p in r5:
         ex = rx.get(p, {})
         # the expert's re-timed top-k plus the untransformed program (""), keeping those within 10% of the fastest
-        # (the logic of the original notebook, baseline_repro_claudeExp71v33_20260620_154841/OnPol_json_gen1.ipynb)
+        # (the logic of the notebook that produced the paper's files, see docs/PROVENANCE.md)
         expert = {s: t for s, rec in ex.items() if (t := _min_time(rec)) is not None}
         best = min(expert.values(), default=None)
         perf[p] = {"expert_top5": {s: t for s, t in expert.items() if best / t >= 0.90} if best else {},
@@ -57,8 +58,7 @@ def convert(exp_dir, out_dir, k=5):
         if "" in ex: init[p] = {"": ex[""]}
     for p, v in f15.items():
         feas[p] = {s: ("Runnable" if rec.get("is_runnable") else "invalid/illegal") for s, rec in v.items()}
-    for name, obj in (("onPolicy_training_perf_measurments_BS5.json", perf), ("onPolicy_training_feasibility_BS15.json", feas),
-                      ("performance_results_training_BSinit.json", init)):
+    for name, obj in (("top5_runtimes.json", perf), ("top15_legality.json", feas), ("untransformed_runtimes.json", init)):
         json.dump(obj, open(os.path.join(out_dir, name), "w")); print(f"wrote {out_dir}/{name} ({len(obj)} programs)")
 
 

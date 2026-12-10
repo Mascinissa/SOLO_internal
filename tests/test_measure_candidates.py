@@ -11,8 +11,8 @@ def test_convert_formats(tmp_path):
     json.dump({"p": {"a": {"is_runnable": True}, "c": {"is_runnable": False}}}, open(tmp_path / "feasibility_results_training_BS15.json", "w"))
     subprocess.run([sys.executable, "-m", "solo.train.measure_candidates", "convert", "--exp_dir", str(tmp_path), "--out", str(tmp_path / "o")],
                    cwd=REPO, check=True, capture_output=True)
-    perf = json.load(open(tmp_path / "o/onPolicy_training_perf_measurments_BS5.json"))
+    perf = json.load(open(tmp_path / "o/top5_runtimes.json"))
     assert perf == {"p": {"expert_top5": {"x": 2.1}, "BS5_predictions": {"": 2.5, "a": 2.38, "b": None}},
                     "q": {"expert_top5": {"": 1.05, "x": 1.0}, "BS5_predictions": {"a": 1.0}}}
-    assert json.load(open(tmp_path / "o/onPolicy_training_feasibility_BS15.json")) == {"p": {"a": "Runnable", "c": "invalid/illegal"}}
-    assert json.load(open(tmp_path / "o/performance_results_training_BSinit.json"))["p"][""]["execution_times"] == [2.51]
+    assert json.load(open(tmp_path / "o/top15_legality.json")) == {"p": {"a": "Runnable", "c": "invalid/illegal"}}
+    assert json.load(open(tmp_path / "o/untransformed_runtimes.json"))["p"][""]["execution_times"] == [2.51]
