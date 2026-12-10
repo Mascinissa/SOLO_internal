@@ -46,9 +46,13 @@ POLYBENCH_OLD = {
 }
 # The same PolyBench picks re-timed under the official PolyBench-OMP harness (Dec 2026): the values the paper reports
 POLYBENCH_RETIMED = {
-    "offline_variant":  ("§5.7: offline variant on PolyBench (official harness)", f"{E}/wrapup_retime_tr_s[0-2]_plbomp_20261210"),
+    "offline_variant":  ("§5.7: offline variant on PolyBench (official harness; gemver/gramschmidt picks from the camera-ready inputs)",
+                         f"{E}/wrapup_retime_tr_s[0-2]_plbomp_20261210"),
     "reranker_lambda0": ("§5.7: reranker on PolyBench, runtime head only (official harness)", f"{E}/wrapup_retime_reranker_l0_plbomp_20261210"),
 }
+RETIMED_NOTES = ("official harness; the picks of the old-harness runs, with gemver/gramschmidt re-predicted on the camera-ready "
+                 "inputs where a *_v3inputs run exists (otherwise the old-input picks: gramschmidt's old computation names "
+                 "make some fail); score against polybench_baselines.json.gz")
 SYN_EXPERT = f"{VE}/data/topScheds_perfSet2k_1136919-1139519_compMap_TiralibRun-TiralibRank_autoSkewUnroll.json"
 OLD_EXPERT = f"{VE}/data/topScheds_benchmarks_compMap_TiralibRunLooperRank_autoSkewUnroll.json"
 
@@ -70,11 +74,23 @@ def picks(run, es):
             for p, v in pred.items()}
 
 
-def export(table, es, out, notes):
+TEN = [f"function_{k}_{z}" for k in ("gemver", "gramschmidt") for z in ("MINI", "SMALL", "MEDIUM", "LARGE", "XLARGE")]
+
+
+def with_v3(run, seed):
+    """the run's picks, with gemver/gramschmidt replaced by the picks from the camera-ready inputs when those exist
+    (<run>_v3inputs sibling: CPU predictions on the rebuilt inputs, like SOLO@0's), as the camera-ready does"""
+    v3 = run.replace("_plbomp_", "_v3inputs_plbomp_")
+    if os.path.isdir(v3):
+        seed = {p: v for p, v in seed.items() if p not in TEN}; seed.update(picks(v3, "benchmarks"))
+    return seed
+
+
+def export(table, es, out, notes, merge_v3=False):
     for key, (item, pat) in table.items():
         runs = sorted(glob.glob(pat)); assert runs, pat
-        dump({"item": item, "runs": [os.path.basename(r) for r in runs], "notes": notes,
-              "seeds": [picks(r, es) for r in runs]}, f"{out}/{key}.json.gz")
+        seeds = [with_v3(r, picks(r, es)) if merge_v3 else picks(r, es) for r in runs]
+        dump({"item": item, "runs": [os.path.basename(r) for r in runs], "notes": notes, "seeds": seeds}, f"{out}/{key}.json.gz")
 
 
 def baselines(path, expert_fallback):
@@ -98,9 +114,7 @@ def main():
                    "scored with in the paper. Not comparable with polybench_baselines.json.gz."},
          f"{R}/polybench_old_harness/baselines.json.gz")
     export(POLYBENCH_OLD, "benchmarks", f"{R}/polybench_old_harness", "OLD harness; single-shot picks; one entry per run")
-    export(POLYBENCH_RETIMED, "benchmarks", f"{R}/polybench_retimed",
-           "official harness; the picks of the old-harness runs (made with the old PolyBench inputs: gramschmidt's old "
-           "computation names make 2 of its picks fail per run); score against polybench_baselines.json.gz")
+    export(POLYBENCH_RETIMED, "benchmarks", f"{R}/polybench_retimed", RETIMED_NOTES, merge_v3=True)
 
 
 if __name__ == "__main__":

@@ -74,9 +74,9 @@ the rest of the paper; the camera-ready fixes the first two:
   Camera-ready: the claim is dropped.
 - **Reranker on PolyBench** and **offline variant on PolyBench**: submitted 0.83 and 0.90 (14 rejected) were timed with
   the old harness and scored with the expert's listed time (no untransformed fallback). Their picks were re-timed
-  under the official harness (Dec 2026, `results/polybench_retimed/`) and scored like SOLO@0: **0.86** (28 rejected)
-  and **0.89** (14 rejected), the camera-ready values. Picks come from the old PolyBench inputs, so gramschmidt's old
-  computation names make 2 picks per run fail (on the 140 unchanged programs: 0.86 and 0.90).
+  under the official harness (Dec 2026, `results/polybench_retimed/`) and scored like SOLO@0. Offline variant: its
+  gemver/gramschmidt picks re-predicted on the camera-ready inputs (CPU, as for SOLO@0): **0.90** (12 rejected).
+  Reranker: **0.86** (28 rejected) with the old-input picks for those 10 programs (2 fail on gramschmidt's old names).
 - **Rounds**: round 2's "+5%" is measured against the full recipe (+5.6%), but round 2 started from an earlier
   calibrated model; rounds 3 and 4 (+4.6%, +3.3%) are exact. PolyBench values for the rounds are old-harness.
 Small rounding differences: signal controls -1.6 / +2.4 / +11.6 (paper -1.5 / +2.5 / +11.6), DPO -5.2% (paper -5.1%).
