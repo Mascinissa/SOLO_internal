@@ -1,7 +1,7 @@
 # Provenance: where each part of this repo comes from, and how it was verified
 
-The repo was assembled in Dec 2026 from the authors' research workspace (paths below such as `experiments/...`,
-`data/...` and `Arch1-SemTokens/...` are inside it, and use the research names; docs/GLOSSARY.md maps them to the
+The repo was assembled in Dec 2026 from the authors' research workspace (paths below such as `experiments/...` and
+`data/...` are inside it, and use the research names; docs/GLOSSARY.md maps them to the
 paper's). Rule followed: **port the code
 that produced the paper verbatim, then prove equivalence with a test**, and only then clean up. This file records,
 for each component, its origin and the evidence that it reproduces the paper.
@@ -9,7 +9,7 @@ for each component, its origin and the evidence that it reproduces the paper.
 | Component | Origin (research workspace) | Evidence |
 |---|---|---|
 | `solo/model.py`, `solo/data.py`, `solo/io.py`, `solo/schedules.py` | identical to the `src/` snapshot of the paper runs `experiments/foldin_l1_s0..s6` | byte-identical apart from package imports |
-| `solo/train/self_improvement.py` (stage 2) | top-level `Arch1-SemTokens/train_legality.py`, the script the paper runs were launched with | byte-identical; the runs' `train.log` records its hyperparameters |
+| `solo/train/self_improvement.py` (stage 2) | the top-level `train_legality.py`, the script the paper runs were launched with | byte-identical; the runs' `train.log` records its hyperparameters |
 | `configs/stage2_self_improvement.yaml` | **reconstructed**: the paper runs' `config.yaml` files were overwritten on 2026-09-04 (after training). Values come from the runs' `train.log` and the complete config of the 2026-09-05 ablation runs (`ablation_experiments/ablat_*`), which reused the reference recipe | every value in `train.log` matches; GPU retraining check (below) |
 | `solo/train/behavioral_cloning.py` (stage 1) | `src/train.py` of the original stage-1 run, `old_experiments_copied/baseline_repro_claudeExp71v33_20260620_154841` (2026-06-20) | byte-identical apart from package imports. That run's `src/dataset.py` differs from `solo/data.py` only where the trainer does not reach (accepts 2-tuple examples; a default argument the config overrides) |
 | `configs/stage1_behavioral_cloning.yaml`, `checkpoints/stage1/` | the same run: its `train.log` records the full config; its `best_model.pt` is the paper's stage-1 model (same md5 as `sft_baseline/` and `experiments/sft_baseline_repro_20260803_224608`, the Table 1 stage-1 row) | every config value matches the log; GPU retraining check (below) |
