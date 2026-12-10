@@ -162,22 +162,28 @@
   4.6,
   3.3
  ],
- "\u00a75.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), submitted text only": 3.0,
- "\u00a75.7 reranker vs full recipe, invalid-only metric, lambda 0 / 0.3 / 0.5 (%), consistent": [
+ "\u00a75.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), submitted version": 3.0,
+ "\u00a75.7 reranker vs full recipe, invalid-only metric, lambda 0 / 0.3 / 0.5 (%)": [
   -2.3,
   -5.5,
   -5.6
  ],
- "\u00a75.7 PolyBench reranker (lambda 0): geomean, rejected (old harness), as in the paper": [
+ "\u00a75.7 PolyBench reranker (lambda 0): geomean, rejected (official harness, 150 programs)": [
+  0.863,
+  28
+ ],
+ "\u00a75.7 PolyBench offline variant: geomean, rejected (official harness, 150 programs)": [
+  0.888,
+  14
+ ],
+ "\u00a75.7 PolyBench reranker (lambda 0): geomean, rejected (old harness, submitted version)": [
   0.834,
   29
  ],
- "\u00a75.7 PolyBench reranker (lambda 0): geomean with the untransformed fallback in the expert (old harness), consistent": 0.81,
- "\u00a75.7 PolyBench offline variant: geomean, rejected (old harness), as in the paper": [
+ "\u00a75.7 PolyBench offline variant: geomean, rejected (old harness, submitted version)": [
   0.898,
   14
  ],
- "\u00a75.7 PolyBench offline variant: geomean with the untransformed fallback in the expert (old harness), consistent": 0.872,
  "\u00a75.7 rounds on PolyBench (old harness): round 2 / 3 / 4 geomean": [
   0.931,
   1.002,

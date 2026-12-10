@@ -74,3 +74,5 @@ Conventions behind every PolyBench number:
 | Where | Before | After | Why |
 |---|---|---|---|
 | §5.7 (ablations and alternatives), reranker | "A learned reranker over the beam gains 3% on the synthetic set yet falls to 0.83 on PolyBench against 1.01 for the single model;" | "A learned reranker over the beam does not transfer: it falls to 0.83 on PolyBench against 1.01 for the single model;" | the +3% used the older invalid-or-slower metric; under the paper's invalid-only metric the reranker is 2-6% below the full recipe on the synthetic set. Backup: paper_edits/SOLO_paper.cameraready_before_reranker_fix.tex |
+| §5.7, reranker on PolyBench | "it falls to $0.83$ on PolyBench" | "it falls to $0.86$ on PolyBench" | its picks re-timed under the official harness and scored like SOLO@0 (0.863, 28 rejected); 0.83 was old harness + expert time without the untransformed fallback |
+| §5.7, offline variant on PolyBench | "It reaches $0.90$ on PolyBench with 14 rejected predictions" | "It reaches $0.89$ ..." (14 unchanged) | same re-timing (3 seeds: 0.888, 14.3 rejected over 150 programs; 0.905 on the 140 unchanged) |

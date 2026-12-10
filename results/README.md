@@ -16,6 +16,7 @@ Gzipped JSON, read by `paper/data.py`. Times are in milliseconds. A *measurement
 | `synthetic_heldout/baselines.json.gz` | synthetic held-out set (2,133 programs): expert time and t0 per program |
 | `synthetic_heldout/<row>.json.gz` | single-shot picks + measurements of every run behind Table 2 (`reference` = the 7 paper seeds, then one file per row) and the other §5.7 numbers (`signal_*`, `dpo`, `round2..4`, `reranker_lambda*`); `"seeds"` = one entry per run |
 | `polybench_old_harness/` | the §5.7 PolyBench runs that were timed with the old harness (offline variant, reranker, rounds), with the baselines they were scored against (145 programs, expert time as listed); not comparable with `polybench_baselines.json.gz` |
+| `polybench_retimed/` | the reranker (lambda 0) and offline-variant PolyBench picks re-timed under the official harness (the values the paper reports); score against `polybench_baselines.json.gz` |
 | `second_machine.json` | §5.2 second machine (AMD EPYC 7742): summary values only (per-program measurements not available) |
 
 Schedules are LM strings with comp-level names (`comp00.Unroll(L-1,8)+...`) except the cost-model list. Camera-ready

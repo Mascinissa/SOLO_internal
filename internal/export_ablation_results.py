@@ -44,6 +44,11 @@ POLYBENCH_OLD = {
     "round3":             ("§5.7: self-improvement round 3 on PolyBench", f"{OLD}/self_improve_rounds/r3_fromR2_s*"),
     "round4":             ("§5.7: self-improvement round 4 on PolyBench", f"{OLD}/self_improve_rounds/r4_fromR3_s*"),
 }
+# The same PolyBench picks re-timed under the official PolyBench-OMP harness (Dec 2026): the values the paper reports
+POLYBENCH_RETIMED = {
+    "offline_variant":  ("§5.7: offline variant on PolyBench (official harness)", f"{E}/wrapup_retime_tr_s[0-2]_plbomp_20261210"),
+    "reranker_lambda0": ("§5.7: reranker on PolyBench, runtime head only (official harness)", f"{E}/wrapup_retime_reranker_l0_plbomp_20261210"),
+}
 SYN_EXPERT = f"{VE}/data/topScheds_perfSet2k_1136919-1139519_compMap_TiralibRun-TiralibRank_autoSkewUnroll.json"
 OLD_EXPERT = f"{VE}/data/topScheds_benchmarks_compMap_TiralibRunLooperRank_autoSkewUnroll.json"
 
@@ -93,6 +98,9 @@ def main():
                    "scored with in the paper. Not comparable with polybench_baselines.json.gz."},
          f"{R}/polybench_old_harness/baselines.json.gz")
     export(POLYBENCH_OLD, "benchmarks", f"{R}/polybench_old_harness", "OLD harness; single-shot picks; one entry per run")
+    export(POLYBENCH_RETIMED, "benchmarks", f"{R}/polybench_retimed",
+           "official harness; the picks of the old-harness runs (made with the old PolyBench inputs: gramschmidt's old "
+           "computation names make 2 of its picks fail per run); score against polybench_baselines.json.gz")
 
 
 if __name__ == "__main__":

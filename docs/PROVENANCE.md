@@ -67,15 +67,18 @@ data in this repo:
 Every Table 2 row and every number of §5.7 is recomputed by `paper/ablations.py` from the single-shot picks and
 measurements of the runs behind them (`results/synthetic_heldout/`, `results/polybench_old_harness/`; run names in
 each file). All Table 2 rows reproduce the paper (no anchor: +566% against the unrounded reference, +565% in the
-paper, which used 101.6). Three §5.7 statements rested on a different metric or harness than the rest of the paper:
-- **Reranker, synthetic set**: the submitted text said "+3%", which holds only under the older invalid-or-slower
-  metric (+3.0% at lambda 0.3). Under the paper's invalid-only metric the reranker is *below* the full recipe
-  (-2.3% / -5.5% / -5.6% at lambda 0 / 0.3 / 0.5), so the camera-ready drops the synthetic claim.
-- **Reranker on PolyBench, "0.83"** and **offline variant on PolyBench, "0.90, 14 rejected"**: timed with the old
-  harness and scored with the expert's listed time (no untransformed fallback). With the fallback the same timings give
-  0.81 and 0.87; the official-harness comparison point (1.01) would need these picks re-timed.
+paper, which used 101.6). Three §5.7 statements of the submitted paper rested on a different metric or harness than
+the rest of the paper; the camera-ready fixes the first two:
+- **Reranker, synthetic set, "+3%"**: +3.0% at lambda 0.3 under the older invalid-or-slower metric; under the paper's
+  invalid-only metric the reranker is below the full recipe (-2.3% / -5.5% / -5.6% at lambda 0 / 0.3 / 0.5).
+  Camera-ready: the claim is dropped.
+- **Reranker on PolyBench** and **offline variant on PolyBench**: submitted 0.83 and 0.90 (14 rejected) were timed with
+  the old harness and scored with the expert's listed time (no untransformed fallback). Their picks were re-timed
+  under the official harness (Dec 2026, `results/polybench_retimed/`) and scored like SOLO@0: **0.86** (28 rejected)
+  and **0.89** (14 rejected), the camera-ready values. Picks come from the old PolyBench inputs, so gramschmidt's old
+  computation names make 2 picks per run fail (on the 140 unchanged programs: 0.86 and 0.90).
 - **Rounds**: round 2's "+5%" is measured against the full recipe (+5.6%), but round 2 started from an earlier
-  calibrated model; rounds 3 and 4 (+4.6%, +3.3%) are exact.
+  calibrated model; rounds 3 and 4 (+4.6%, +3.3%) are exact. PolyBench values for the rounds are old-harness.
 Small rounding differences: signal controls -1.6 / +2.4 / +11.6 (paper -1.5 / +2.5 / +11.6), DPO -5.2% (paper -5.1%).
 **Second machine (§5.2)**: summary values from the research write-up (`results/second_machine.json`); the per-program
 EPYC measurements were not available to fold in.
