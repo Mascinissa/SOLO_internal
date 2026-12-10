@@ -52,7 +52,7 @@ def compute():
     N["§5.7 rounds: round 2 vs full recipe, round 3 vs 2, round 4 vs 3 (%)"] = [pct(r2, g0), pct(r3, r2), pct(r4, r3)]
     # reranker, synthetic: published +3% used the older "invalid or slower" metric (timed fallback) at lambda 0.3
     g0t = row("reference", base, timed=True)[0]
-    N["§5.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), as in the paper"] = pct(row("reranker_lambda0.3", base, timed=True)[0], g0t)
+    N["§5.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), submitted text only"] = pct(row("reranker_lambda0.3", base, timed=True)[0], g0t)
     N["§5.7 reranker vs full recipe, invalid-only metric, lambda 0 / 0.3 / 0.5 (%), consistent"] = \
         [pct(row(f"reranker_lambda{l}", base)[0], g0) for l in ("0", "0.3", "0.5")]
     # PolyBench, old harness, expert as listed (the definition these runs were published with)

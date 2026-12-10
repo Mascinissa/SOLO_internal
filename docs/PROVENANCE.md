@@ -67,9 +67,10 @@ data in this repo:
 Every Table 2 row and every number of §5.7 is recomputed by `paper/ablations.py` from the single-shot picks and
 measurements of the runs behind them (`results/synthetic_heldout/`, `results/polybench_old_harness/`; run names in
 each file). All Table 2 rows reproduce the paper (no anchor: +566% against the unrounded reference, +565% in the
-paper, which used 101.6). Three §5.7 statements rest on a different metric or harness than the rest of the paper:
-- **Reranker, synthetic set, "+3%"**: +3.0% at lambda 0.3 under the older invalid-or-slower metric. Under the paper's
-  invalid-only metric the reranker is *below* the full recipe (-2.3% / -5.5% / -5.6% at lambda 0 / 0.3 / 0.5).
+paper, which used 101.6). Three §5.7 statements rested on a different metric or harness than the rest of the paper:
+- **Reranker, synthetic set**: the submitted text said "+3%", which holds only under the older invalid-or-slower
+  metric (+3.0% at lambda 0.3). Under the paper's invalid-only metric the reranker is *below* the full recipe
+  (-2.3% / -5.5% / -5.6% at lambda 0 / 0.3 / 0.5), so the camera-ready drops the synthetic claim.
 - **Reranker on PolyBench, "0.83"** and **offline variant on PolyBench, "0.90, 14 rejected"**: timed with the old
   harness and scored with the expert's listed time (no untransformed fallback). With the fallback the same timings give
   0.81 and 0.87; the official-harness comparison point (1.01) would need these picks re-timed.

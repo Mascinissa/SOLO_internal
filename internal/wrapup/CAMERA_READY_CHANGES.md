@@ -69,3 +69,8 @@ Conventions behind every PolyBench number:
 | Fig 4 `fig4_feasibility_extended_plus-1.pdf` | gemver/gramschmidt inputs |
 | Fig 5 `fig5_pluto_comparison_perkernel.pdf` | 7 seeds; gemver/gramschmidt inputs |
 | Captions, Figs 2–4 | mention 5 training seeds |
+
+## Late edit (2026-12-10)
+| Where | Before | After | Why |
+|---|---|---|---|
+| §5.7 (ablations and alternatives), reranker | "A learned reranker over the beam gains 3% on the synthetic set yet falls to 0.83 on PolyBench against 1.01 for the single model;" | "A learned reranker over the beam does not transfer: it falls to 0.83 on PolyBench against 1.01 for the single model;" | the +3% used the older invalid-or-slower metric; under the paper's invalid-only metric the reranker is 2-6% below the full recipe on the synthetic set. Backup: paper_edits/SOLO_paper.cameraready_before_reranker_fix.tex |

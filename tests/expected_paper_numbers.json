@@ -162,7 +162,7 @@
   4.6,
   3.3
  ],
- "\u00a75.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), as in the paper": 3.0,
+ "\u00a75.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), submitted text only": 3.0,
  "\u00a75.7 reranker vs full recipe, invalid-only metric, lambda 0 / 0.3 / 0.5 (%), consistent": [
   -2.3,
   -5.5,
