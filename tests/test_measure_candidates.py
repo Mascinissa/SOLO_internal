@@ -9,7 +9,7 @@ def test_convert_formats(tmp_path):
     json.dump({"p": {"": ok([2.51]), "x": ok([2.2, 2.1]), "y": bad},
                "q": {"": ok([1.05]), "x": ok([1.0]), "z": ok([1.2])}}, open(tmp_path / "performance_results_training_BS6.json", "w"))
     json.dump({"p": {"a": {"is_runnable": True}, "c": {"is_runnable": False}}}, open(tmp_path / "feasibility_results_training_BS15.json", "w"))
-    subprocess.run([sys.executable, "-m", "solo.train.collect_candidates", "convert", "--exp_dir", str(tmp_path), "--out", str(tmp_path / "o")],
+    subprocess.run([sys.executable, "-m", "solo.train.measure_candidates", "convert", "--exp_dir", str(tmp_path), "--out", str(tmp_path / "o")],
                    cwd=REPO, check=True, capture_output=True)
     perf = json.load(open(tmp_path / "o/onPolicy_training_perf_measurments_BS5.json"))
     assert perf == {"p": {"expert_top5": {"x": 2.1}, "BS5_predictions": {"": 2.5, "a": 2.38, "b": None}},

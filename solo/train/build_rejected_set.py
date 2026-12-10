@@ -1,17 +1,16 @@
-"""Build the legality-format calibration file for the decoupled-legality 3rd stage.
+"""Stage-2 data: the rejected set R(x) of every training program (paper, §4.5).
 
-Unlike augment_calib_illegal/hardneg (which APPEND illegals into the ranking `cands` at a
-penalized reward), this keeps the two sets SEPARATE so the 3rd-stage loss can rank speed over
-legal-only and push legality mass with a decoupled term:
+R(x) = the program's own rejected candidates: those of its top-15 decodes that failed the legality check, and those
+of its top-5 that did not run. Only in-vocabulary schedules not already in L(x) are kept; they are ranked by the
+stage-1 model's selection score s(y|x) = log p(y|x) / |y|^alpha and the max_rejected highest-scoring are kept (the
+ones the model is most at risk of emitting). The legality term of stage 2 lifts L(x) above R(x); R(x) never enters
+the ranking term, so the speed objective is unchanged.
 
-  {prog: {"cands": [[sched, reward], ...],     # LEGAL only — byte-for-byte from calib_v1
-          "fallback_reward": expert_t/init,
-          "illegal_cands": [sched, ...]}}       # top-n SFT-scored HARD illegal negatives (no reward)
-
-Illegals are the same on-distribution sources as the hard-neg miner (feasibility-BS15 'illegal'
-+ on-policy None-runtime beams), in-vocab, not already legal, ranked by the SFT warm-start's own
-selection score (length-normalized seq log-prob) and truncated to the top n_illegal most-at-risk.
-The legal side is untouched, so the speed objective is unchanged by construction.
+Output: the legal set, with R(x) added as a separate list:
+  {"programs": {prog: {"cands": [[schedule, reward], ...],   # L(x), unchanged from the legal_set step
+                       "fallback_reward": r0,
+                       "illegal_cands": [schedule, ...]}}}   # R(x), no reward
+Run by solo.pipeline (step rejected_set).
 """
 import argparse
 import json
@@ -64,14 +63,14 @@ def score_batch(model, vocab, pad_id, srcs, tok_lists, lenp, device):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--calib", default="../data/calib_v1.json", help="LEGAL calibration file (calib_v1)")
-    ap.add_argument("--feas", default="../data/onPolicy_training_feasibility_BS15.json")
-    ap.add_argument("--onpolicy", default="../data/onPolicy_training_perf_measurments_BS5.json")
+    ap.add_argument("--legal_set", default="../data/calib_v1.json", help="LEGAL calibration file (calib_v1)")
+    ap.add_argument("--top15_legality", default="../data/onPolicy_training_feasibility_BS15.json")
+    ap.add_argument("--top5_runtimes", default="../data/onPolicy_training_perf_measurments_BS5.json")
     ap.add_argument("--vocab", default="sft_baseline/vocab.json")
     ap.add_argument("--model_config", required=True, help="config.yaml with model dims + data.program_representation_pkls")
-    ap.add_argument("--score_ckpt", required=True, help="SFT warm-start ckpt whose selection score ranks the illegals")
-    ap.add_argument("--len_penalty", type=float, default=0.6)
-    ap.add_argument("--n_illegal", type=int, default=8, help="keep top-n most-at-risk illegals per program")
+    ap.add_argument("--stage1_ckpt", required=True, help="SFT warm-start ckpt whose selection score ranks the illegals")
+    ap.add_argument("--length_exponent", type=float, default=0.6)
+    ap.add_argument("--max_rejected", type=int, default=8, help="keep top-n most-at-risk illegals per program")
     ap.add_argument("--pool_mult", type=int, default=6, help="score up to n_illegal*pool_mult candidates per prog")
     ap.add_argument("--batch", type=int, default=1024)
     ap.add_argument("--device", default="cuda:0")
@@ -89,10 +88,10 @@ def main():
         program_dict.update(load_pickle(p))
 
     print("loading calib/feas/onpolicy ...", flush=True)
-    calib = load(args.calib)
+    calib = load(args.legal_set)
     progs = calib["programs"]
-    feas = load(args.feas)
-    onp = load(args.onpolicy)
+    feas = load(args.top15_legality)
+    onp = load(args.top5_runtimes)
 
     vocab = Vocab(json.load(open(args.vocab)))
     pad_id = vocab.pad_id
@@ -104,13 +103,13 @@ def main():
         emb_dropout=cfg["model"].get("emb_dropout", 0.0), src_mlp_hidden=cfg["model"]["src_mlp_hidden"],
         aux_tgt_type_classes=0, tgt_token_types=None, max_pos_len=cfg["model"].get("max_pos_len", 512),
     ).to(args.device)
-    ck = torch.load(args.score_ckpt, map_location=args.device, weights_only=True)
+    ck = torch.load(args.stage1_ckpt, map_location=args.device, weights_only=True)
     model.load_state_dict(ck["model_state"] if "model_state" in ck else ck, strict=False)
     model.eval()
-    print(f"scoring model: {args.score_ckpt}  input_dim={input_dim}  vocab={len(vocab)}", flush=True)
+    print(f"scoring model: {args.stage1_ckpt}  input_dim={input_dim}  vocab={len(vocab)}", flush=True)
 
     # 1) gather candidate illegals per program (same sources as the hard-neg miner)
-    cap = args.n_illegal * args.pool_mult
+    cap = args.max_rejected * args.pool_mult
     pending = {}
     for p, rec in progs.items():
         if p not in program_dict:
@@ -139,7 +138,7 @@ def main():
     def flush():
         if not buf_src:
             return
-        for (pp, ss), v in zip(buf_p, score_batch(model, vocab, pad_id, buf_src, buf_tok, args.len_penalty, args.device)):
+        for (pp, ss), v in zip(buf_p, score_batch(model, vocab, pad_id, buf_src, buf_tok, args.length_exponent, args.device)):
             scores[(pp, ss)] = v
         buf_p.clear(); buf_src.clear(); buf_tok.clear()
     for p, s in pairs:
@@ -152,7 +151,7 @@ def main():
     n_with = 0
     added = []
     for p, lst in pending.items():
-        ranked = sorted(lst, key=lambda s: scores.get((p, s), -1e9), reverse=True)[: args.n_illegal]
+        ranked = sorted(lst, key=lambda s: scores.get((p, s), -1e9), reverse=True)[: args.max_rejected]
         progs[p]["illegal_cands"] = ranked
         n_with += 1
         added.append(len(ranked))
@@ -161,7 +160,7 @@ def main():
         "legality_format": True, "hard_negative": True,
         "n_progs_with_illegal": n_with,
         "avg_illegal": round(sum(added) / max(len(added), 1), 2),
-        "n_illegal_cap": args.n_illegal, "score_ckpt": args.score_ckpt,
+        "n_illegal_cap": args.max_rejected, "score_ckpt": args.stage1_ckpt,
     })
     with open(args.out, "w") as f:
         json.dump(calib, f)

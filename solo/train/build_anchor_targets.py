@@ -1,15 +1,15 @@
-"""Stage 1 data prep — runtime-ranked self-distillation targets.
+"""Stage-2 data: the anchor target y+(x) of every training program (paper, §4.5).
 
-For each training program, the target is the fastest *measured* schedule among the
-model's own beam-5 generations, the expert, and the empty (do-nothing) schedule,
-under the evaluator's fallback rule (a schedule slower than the initial time is
-replaced by doing nothing). Output matches the topScheds schema, so it drops into
-`train.py` as `schedules_json`.
+y+(x) is the fastest schedule measured for the program among the stage-1 model's top-5 candidates, the expert's
+schedules and the empty schedule (no transformation). A schedule slower than the untransformed program counts as the
+empty schedule. The anchor term of stage 2 imitates y+(x).
 
-Inputs (all shipped in the default data folder):
-  --onpolicy   onPolicy_training_perf_measurments_BS5.json  (model gens + runtimes)
-  --bsinit     performance_results_training_BSinit.json      (initial runtimes)
-  --topscheds  topScheds_..._autoSkewUnroll.json             (expert schedule per program)
+Inputs (configs/data.yaml: stage2_measurements and data.schedules_json):
+  --top5_runtimes           runtimes of the model's top-5 candidates and of the expert's top 5
+  --untransformed_runtimes  t0(x), runtime of the untransformed program (median of its runs)
+  --expert                  the expert's schedules (fallback when a program has no measurement)
+Output: {"top_schedules_per_program": {prog: [[y+, time]]}, ...} (same schema as the expert file);
+stage 2 reads entry [0][0]. Run by solo.pipeline (step anchor_targets).
 """
 import argparse
 import json
@@ -35,16 +35,16 @@ def init_time(prog, bsinit, onp):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--onpolicy", required=True)
-    ap.add_argument("--bsinit", required=True)
-    ap.add_argument("--topscheds", required=True)
+    ap.add_argument("--top5_runtimes", required=True)
+    ap.add_argument("--untransformed_runtimes", required=True)
+    ap.add_argument("--expert", required=True)
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    top = load(args.topscheds)
+    top = load(args.expert)
     tps = top["top_schedules_per_program"]
-    onp = load(args.onpolicy)
-    bsinit = load(args.bsinit)
+    onp = load(args.top5_runtimes)
+    bsinit = load(args.untransformed_runtimes)
 
     out_tps = {}
     n_relabel = n_expert_kept = n_empty = 0

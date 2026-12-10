@@ -1,0 +1,27 @@
+# Stage 2: self-improvement, one pass from the stage-1 checkpoint (solo/train/self_improvement.py).
+# These are the settings of the paper's runs (foldin_l1_s0..s6), reconstructed from their training logs and the
+# complete config of the Sept-5 ablation runs, which reused the reference recipe (see docs/PROVENANCE.md).
+training:
+  batch_size: 128
+  lr: 1.0e-4
+  weight_decay: 0.1
+  epochs: 18
+  warmup_epochs: 1
+  grad_clip: 1.0
+  device: cuda:0
+  num_workers: 4
+  use_amp: true
+  seed: 0                       # paper: seeds 0..6
+  save_every_epochs: 3
+  anchor_weight: 0.5            # lambda_anc
+  anchor_empty_weight: 0.15     # eta: weight of programs whose anchor is the empty schedule
+  length_exponent: 0.6              # alpha in the selection score s = log p / |y|^alpha
+  opportunity_cap: 3.0                  # c: cap on the opportunity weight
+  rank_weight: 2.0        # lambda_rank (ramped from 0 over rank_ramp_epochs)
+  rank_ramp_epochs: 9
+  target_exponent: 4.0         # beta in the ranking target q
+  score_temperature: 1.0               # tau
+  max_legal: 12                # max legal candidates per program
+  legality_weight: 1.0               # lambda_leg (ramped together with lambda_rank)
+  max_rejected: 8                 # max illegal candidates per program
+  # filled in by the pipeline: warm_start_ckpt, fixed_vocab_json, anchor_targets_file, legal_and_rejected_sets_file

@@ -1,3 +1,7 @@
+"""The computation autoencoder (paper, §4.3): encodes a computation's expression sequence into a fixed-size
+embedding that becomes part of the program representation. Pretrained on 1.5M synthetic programs; the checkpoint is
+checkpoints/autoencoder/computation_ae.pt and is always used in eval mode.
+"""
 import math
 import torch
 import torch.nn as nn

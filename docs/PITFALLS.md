@@ -46,3 +46,15 @@ Each item cost real time during the project or the 2026 wrap-up. Read before cha
 13. **Figure code may live in notebooks.** The published Fig 4 came from a notebook cell, not the script next to it
     (`paper/plots/fig4.py` is the notebook version).
 14. **Container disk:** the research container's `/`, `/tmp` are 16 MB. Write everything under the work filesystem.
+
+## Names and formulas
+15. **Length normalization differs between training and decoding.** Stage 2 and the rejected-set builder score a
+    candidate as `log p(y|x) / |y|^alpha`, the paper's selection score. The beam search (`solo/infer/predict.py`,
+    `ranked.py`) normalizes with `((5 + |y|) / 6)^alpha` (the GNMT form), same alpha = 0.6. Both rank short and long
+    schedules similarly but not identically; all paper results were produced this way. Changing either side can change
+    the predictions (most for wide beams, e.g. SOLO@M), so treat it as part of the method.
+16. **Inherited names live on in data files and old runs.** Code and configs use the paper's names
+    (docs/GLOSSARY.md), but the JSON keys inside the data files keep their original names (`expert_top5`, `BS5_predictions`,
+    `cands`, `illegal_cands`, `top_schedules_per_program`), and the research workspace's runs use the old evaluation
+    set names: `benchmarks` = `polybench`, `perfSet2k` = `synthetic_heldout` (e.g. `eval_predictions_benchmarks_BS1.json`).
+    `BS<k>` in a file name is the beam size: `BS1` = SOLO@0, `BS30` = the SOLO@M decode width.

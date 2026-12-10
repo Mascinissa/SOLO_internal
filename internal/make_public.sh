@@ -10,7 +10,7 @@ SRC=$(cd "$(dirname "$0")/.." && pwd); DST=${1:?usage: make_public.sh DEST}
 mkdir -p "$DST"
 
 # lab-only content
-EXCLUDE='^(internal/|scripts/gpu_reproduction_check\.sh|docs/PROVENANCE\.md|AGENTS\.md)'
+EXCLUDE='^(internal/|AGENTS\.md)'
 cd "$SRC" && git ls-files | grep -v -E "$EXCLUDE" | while read -r f; do mkdir -p "$DST/$(dirname "$f")"; cp -p "$f" "$DST/$f"; done
 
 # public data_root: the data release unpacked in the repo root; tool paths left for the user

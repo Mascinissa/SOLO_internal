@@ -1,25 +1,27 @@
 # Provenance: where each part of this repo comes from, and how it was verified
 
-The repo was assembled in Dec 2026 from the research workspace (`verbose-enigma/`). Rule followed: **port the code
+The repo was assembled in Dec 2026 from the authors' research workspace (paths below such as `experiments/...`,
+`data/...` and `Arch1-SemTokens/...` are inside it, and use the research names; docs/GLOSSARY.md maps them to the
+paper's). Rule followed: **port the code
 that produced the paper verbatim, then prove equivalence with a test**, and only then clean up. This file records,
 for each component, its origin and the evidence that it reproduces the paper.
 
 | Component | Origin (research workspace) | Evidence |
 |---|---|---|
 | `solo/model.py`, `solo/data.py`, `solo/io.py`, `solo/schedules.py` | identical to the `src/` snapshot of the paper runs `experiments/foldin_l1_s0..s6` | byte-identical apart from package imports |
-| `solo/train/self_improve.py` (stage 2) | top-level `Arch1-SemTokens/train_legality.py`, the script the paper runs were launched with | byte-identical; the runs' `train.log` records its hyperparameters |
-| `configs/stage2_self_improve.yaml` | **reconstructed**: the paper runs' `config.yaml` files were overwritten on 2026-09-04 (after training). Values come from the runs' `train.log` and the complete config of the 2026-09-05 ablation runs (`ablation_experiments/ablat_*`), which reused the reference recipe | every value in `train.log` matches; GPU retraining check (below) |
-| `solo/train/sft.py` (stage 1) | `src/train.py` of the original stage-1 run, `old_experiments_copied/baseline_repro_claudeExp71v33_20260620_154841` (2026-06-20) | byte-identical apart from package imports. That run's `src/dataset.py` differs from `solo/data.py` only where the trainer does not reach (accepts 2-tuple examples; a default argument the config overrides) |
-| `configs/stage1_cloning.yaml`, `checkpoints/stage1/` | the same run: its `train.log` records the full config; its `best_model.pt` is the paper's stage-1 model (same md5 as `sft_baseline/` and `experiments/sft_baseline_repro_20260803_224608`, the Table 1 stage-1 row) | every config value matches the log; GPU retraining check (below) |
+| `solo/train/self_improvement.py` (stage 2) | top-level `Arch1-SemTokens/train_legality.py`, the script the paper runs were launched with | byte-identical; the runs' `train.log` records its hyperparameters |
+| `configs/stage2_self_improvement.yaml` | **reconstructed**: the paper runs' `config.yaml` files were overwritten on 2026-09-04 (after training). Values come from the runs' `train.log` and the complete config of the 2026-09-05 ablation runs (`ablation_experiments/ablat_*`), which reused the reference recipe | every value in `train.log` matches; GPU retraining check (below) |
+| `solo/train/behavioral_cloning.py` (stage 1) | `src/train.py` of the original stage-1 run, `old_experiments_copied/baseline_repro_claudeExp71v33_20260620_154841` (2026-06-20) | byte-identical apart from package imports. That run's `src/dataset.py` differs from `solo/data.py` only where the trainer does not reach (accepts 2-tuple examples; a default argument the config overrides) |
+| `configs/stage1_behavioral_cloning.yaml`, `checkpoints/stage1/` | the same run: its `train.log` records the full config; its `best_model.pt` is the paper's stage-1 model (same md5 as `sft_baseline/` and `experiments/sft_baseline_repro_20260803_224608`, the Table 1 stage-1 row) | every config value matches the log; GPU retraining check (below) |
 | `checkpoints/stage2/seed0..6/` | `experiments/foldin_l1_s0..s6/last_model.pt` (see `checkpoints/stage2/SOURCES.txt`) | byte-identical; GPU beam-1 inference reproduces the paper's 145/145 PolyBench predictions (seed 0) |
-| `solo/train/build_targets.py`, `build_candidates.py`, `build_illegal.py` | `legality_decoupled_single_pass/src/` and top-level `build_calib.py` | `tests/test_stage2_data.py`: regenerate `relabel_runtime_v1.json`, `calib_v1.json` exactly and `calib_v1_legality_hardSFT.json` on 86,543/86,544 programs (the last differs only in the order of tied candidates) |
+| `solo/train/build_anchor_targets.py`, `build_legal_set.py`, `build_rejected_set.py` | `legality_decoupled_single_pass/src/` and top-level `build_calib.py` | `tests/test_stage2_data.py`: regenerate `relabel_runtime_v1.json`, `calib_v1.json` exactly and `calib_v1_legality_hardSFT.json` on 86,543/86,544 programs (the last differs only in the order of tied candidates) |
 | `solo/infer/predict.py` | top-level `evaluate.py` (= the paper runs' snapshot). The cleaned package shipped an unverified refactor, which was **not** used | GPU inference parity above |
 | `solo/infer/ranked.py` | `scaling_frontier_experiment/scaling_decode.py` (the SOLO@M / Fig 2-4 decodes) | same module; imports repointed |
 | `solo/measure/performance.py`, `feasibility.py` | `dist_performance_eval.py`, `dist_feasibility_eval.py` (identical in every run folder) | official evaluators; added `--local` (no Slurm) and a pid suffix on the temp dir (fixes a same-second collision bug) |
 | `solo/representation/` | `autoEncoders/computation_autoencoder` (+ `checkpoints/autoencoder/computation_ae.pt` = `baseline_pretrain_1.5m_20260417_190351/best_model_postTrain.pt`) and `autoEncoders/program_autoencoder/programAE_utils.py` | `tests/test_representation.py`: rebuilds the paper's PolyBench inputs from LOOPer's annotations to < 1e-4 |
-| `solo/train/collect_candidates.py` | the original producer is the stage-1 run's notebooks (`old_experiments_copied/baseline_repro_claudeExp71v33_20260620_154841/OnPol_json_gen1.ipynb`, `onPol_feas_json_gen.ipynb`); that folder's three measurement files are byte-identical to the ones in `data/`. `convert` re-implements the notebooks' logic as a script | the notebook read a temporary re-timed expert list (not kept). It is the top 5 of `schedules_json` (true for all 125,549 programs), re-timed through the same TiraStore cache (99.6% of expert schedules that are also model candidates carry identical times). End-to-end check on 500 random training programs (`collect_candidates expert` -> relay timing, `experiments/wrapup_expert_retime_check_20261210` -> `convert`): BS5 entries identical on 500/500, expert entries on 487/500; the 13 others differ only by schedules that had no cached measurement and were executed fresh (31 schedules). `tests/test_collect_candidates.py` |
+| `solo/train/measure_candidates.py` | the original producer is the stage-1 run's notebooks (`old_experiments_copied/baseline_repro_claudeExp71v33_20260620_154841/OnPol_json_gen1.ipynb`, `onPol_feas_json_gen.ipynb`); that folder's three measurement files are byte-identical to the ones in `data/`. `convert` re-implements the notebooks' logic as a script | the notebook read a temporary re-timed expert list (not kept). It is the top 5 of `schedules_json` (true for all 125,549 programs), re-timed through the same TiraStore cache (99.6% of expert schedules that are also model candidates carry identical times). End-to-end check on 500 random training programs (`measure_candidates expert` -> relay timing, `experiments/wrapup_expert_retime_check_20261210` -> `convert`): BS5 entries identical on 500/500, expert entries on 487/500; the 13 others differ only by schedules that had no cached measurement and were executed fresh (31 schedules). `tests/test_collect_candidates.py` |
 | `solo/evaluation/metrics.py`, `policies.py`, `paper/` | the wrap-up audit's `wrapup/final_pass/` | `tests/test_paper_numbers.py`: every camera-ready number; the figure CSVs are byte-identical to the audited ones |
-| `results/` | exported by `internal/export_results.py` from the research workspace | the paper scripts regenerate the camera-ready paper from it |
+| `results/` | exported from the research workspace by a lab-internal script | the paper scripts regenerate the camera-ready paper from it |
 
 ## Camera-ready corrections (vs the submitted paper)
 See `wrapup/CAMERA_READY_CHANGES.md` in the research workspace for the full list and reasons. The ones that shape the
@@ -31,9 +33,9 @@ data in this repo:
 - **deriche** (SOLO cannot represent it) counts as the untransformed program everywhere: all numbers are over 150 programs.
 - **Execution-guided curve** (Fig 2) measured from the expert's own search log, not interpolated.
 
-## GPU reproduction (2026-12-09, one A100, `scripts/gpu_reproduction_check.sh`)
+## GPU reproduction (2026-12-09, one A100)
 - **Inference**: the paper's seed-0 checkpoint reproduces the paper's 145/145 PolyBench beam-1 predictions.
-- **Training**: stage 2 for seed 0 from `checkpoints/stage1` with `configs/stage2_self_improve.yaml` and the
+- **Training**: stage 2 for seed 0 from `checkpoints/stage1` with `configs/stage2_self_improvement.yaml` and the
   regenerated stage-2 data reproduces the paper run **exactly**: all 18 epochs' logged losses match to 4 decimals, and
   the final weights are identical to `checkpoints/stage2/seed0` (max |difference| 0.0; the files differ only in stored
   config paths). Its synthetic-set predictions match the paper's on 2,133/2,133 programs; on PolyBench it matches on

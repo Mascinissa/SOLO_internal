@@ -1,29 +1,14 @@
 """
-Agent-side CLI for the Slurm-eval relay.
+Agent-side CLI of the evaluation relay (see AGENT_GUIDE.md; the runner is relay_runner.py).
 
-The coding agent runs this script to request a performance/feasibility eval
-and (optionally) wait for the result. Request files land in the relay
-folder's pending/ subdir; the host-side runner (relay_runner.py in the same
-folder, running on the login node) picks them up, runs the eval on Slurm,
-and writes the result into done/ or failed/.
+    python internal/relay/relay_client.py submit --eval-type performance --experiment-path RUN --eval-set polybench --beam-size 1
+        # prints <req_id>; RUN must already hold eval_predictions_<set>_BS<k>.json and config.yaml
+    python internal/relay/relay_client.py status <req_id>      # pending | in_progress | done | failed | unknown
+    python internal/relay/relay_client.py wait <req_id>        # blocks, then prints the result JSON (exit 1 if failed)
 
-By default the relay folder is this script's own directory
-(/workspace/new_agent_workspace/verbose-enigma/general_utils/slurm_eval_relay).
-
-Usage:
-    python relay_client.py submit --eval-type performance \\
-        --experiment-path /workspace/new_agent_workspace/verbose-enigma/Arch1-SemTokens/<exp> \\
-        --beam-size 5
-        # prints <req_id> on stdout
-
-    python relay_client.py status <req_id>
-        # prints one of: pending, in_progress, done, failed, unknown
-
-    python relay_client.py wait <req_id> [--poll-interval 60]
-        # blocks until done/failed, prints the full result JSON
-
-Prerequisite: eval_predictions_{eval_set}_BS{beam_size}.json must already exist
-in the experiment directory (produced by evaluate.py) before submitting.
+The relay directory defaults to internal/relay/queue/ (the runner's default too); pass --relay-dir to both sides
+otherwise. A request only describes the evaluation; the runner decides how to run it (Slurm or, with --local, on its
+own machine) and the results land in RUN as usual (performance_results_<set>_BS<k>.json, ...).
 """
 import argparse
 import json
@@ -33,7 +18,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-DEFAULT_RELAY_DIR = Path(__file__).resolve().parent
+DEFAULT_RELAY_DIR = Path(__file__).resolve().parent / "queue"
 STATE_DIRS = ("pending", "in_progress", "done", "failed")
 
 
@@ -51,6 +36,7 @@ def submit(args: argparse.Namespace) -> None:
         "beam_size": args.beam_size,
         "num_jobs": args.num_jobs,
         "use_c2_reservation": not args.no_c2_reservation,
+        "local": args.local,
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     (pending / f"{req_id}.json").write_text(json.dumps(payload, indent=2))
@@ -87,7 +73,7 @@ def wait(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Slurm-eval relay client.")
+    parser = argparse.ArgumentParser(description="Evaluation relay client (see AGENT_GUIDE.md).")
     parser.add_argument(
         "--relay-dir", default=str(DEFAULT_RELAY_DIR),
         help=f"Relay directory (default: {DEFAULT_RELAY_DIR}).",
@@ -97,13 +83,15 @@ def main() -> None:
     p_submit = sub.add_parser("submit", help="Submit a new eval request.")
     p_submit.add_argument("--eval-type", required=True, choices=["performance", "feasibility"])
     p_submit.add_argument("--experiment-path", required=True,
-                          help="Path to the experiment dir (e.g. /workspace/new_agent_workspace/verbose-enigma/Arch1-SemTokens/<exp>).")
-    p_submit.add_argument("--eval-set", default="benchmarks",
-                          help="Which dataset to evaluate on (e.g., benchmarks, perfSet).")
+                          help="run directory (absolute path as the agent sees it), e.g. a solo.pipeline --out directory")
+    p_submit.add_argument("--eval-set", default="polybench",
+                          help="evaluation set (polybench, synthetic_heldout; old research runs: benchmarks, perfSet2k)")
     p_submit.add_argument("--beam-size", required=True, type=int)
     p_submit.add_argument("--num-jobs", type=int, default=64)
     p_submit.add_argument("--no-c2-reservation", action="store_true",
-                          help="Disable --use_c2_reservation when invoking the eval.")
+                          help="do not use the Slurm reservation ($SOLO_SLURM_RESERVATION on the runner side)")
+    p_submit.add_argument("--local", action="store_true",
+                          help="measure on the runner's machine instead of Slurm (repo runs only; small jobs)")
     p_submit.set_defaults(func=submit)
 
     p_status = sub.add_parser("status", help="Print the current state of a request.")

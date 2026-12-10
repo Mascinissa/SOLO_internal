@@ -1,3 +1,7 @@
+"""Per-computation features from Tiramisu annotations (paper, §4.3): the computation's iteration domain,
+memory accesses (as access matrices) and the expression it computes (field simplified_expression_representation),
+turned into the vectors the computation autoencoder reads. Used by solo.representation.build.
+"""
 import math
 import re
 import numpy as np

@@ -1,3 +1,12 @@
+"""Legality check of schedules, without timing (paper, §4.5: the top-15 legality labels; §5.6 analysis of rejected
+schedules).
+
+Reads RUN/eval_predictions_<set>_BS<k>.json and RUN/config.yaml like solo.measure.performance, asks TiraLib whether
+each schedule is legal and can be applied, and writes RUN/feasibility_results_<set>_BS<k>.json:
+{prog: {schedule: {"is_runnable": bool, ...}}}. Cheaper than timing: no compilation or execution.
+
+    python -m solo.measure.feasibility --exp_dir RUN --eval_set polybench --beam_size 15 --local
+"""
 import argparse
 import json
 import logging

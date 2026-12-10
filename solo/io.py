@@ -1,3 +1,6 @@
+"""File helpers: read a program's annotations / generator source / PolyBench init sidecar from the source zips
+(data.raw_data_zip_files), and load / dump JSON and pickle.
+"""
 import zipfile
 import json
 from tqdm.auto import tqdm

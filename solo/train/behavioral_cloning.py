@@ -1,7 +1,13 @@
-"""Training script for the Vector2Text schedule model.
+"""Stage 1: behavioral cloning of the expert (paper, §4.4).
 
-Config-driven (config.yaml in the experiment dir). Supports R-Drop consistency
-loss and an optional dense next-token-type aux head.
+Trains the encoder-decoder model from scratch to reproduce, for each training program, the expert's schedule y*(x)
+(LOOPer's execution-guided search, `data.schedules_json`): teacher-forced cross-entropy on the schedule tokens, plus
+an R-Drop consistency term (`rdrop_alpha`) and a small auxiliary head that predicts the type of the next token
+(`aux_tgt_type_weight`). Keeps the checkpoint with the best validation loss (best_model.pt) and stops early.
+
+    python -m solo.train.behavioral_cloning --exp_dir RUN    # RUN/config.yaml: model + training + data
+Normally run by `python -m solo.pipeline --stage1 train`. Settings: configs/stage1_behavioral_cloning.yaml.
+This is the script of the paper's stage-1 run, unchanged apart from imports (docs/PROVENANCE.md).
 """
 import argparse
 import json

@@ -13,7 +13,7 @@ timed executions per program (SOLO@5, 1.13x).
 |---|---|
 | `solo/representation/` | program -> model input (annotations -> computation autoencoder -> program representation) |
 | `solo/model.py` | the encoder-decoder transformer (~1.95M parameters) |
-| `solo/train/` | stage 1 (`sft.py`), stage-2 data (`collect_candidates`, `build_targets`, `build_candidates`, `build_illegal`), stage 2 (`self_improve.py`) |
+| `solo/train/` | stage 1 (`behavioral_cloning.py`), stage-2 data (`measure_candidates`, `build_anchor_targets`, `build_legal_set`, `build_rejected_set`), stage 2 (`self_improvement.py`) |
 | `solo/infer/` | single-shot prediction (`predict.py`), ranked beams for SOLO@M (`ranked.py`) |
 | `solo/measure/` | compile, check and time schedules with TiraLib (locally or on a Slurm cluster) |
 | `solo/evaluation/` | the scoring rules (`metrics.py`) and deployment policies (`policies.py`) |
@@ -23,7 +23,7 @@ timed executions per program (SOLO@5, 1.13x).
 | `results/` | frozen measurements behind every PolyBench number in the paper |
 | `paper/` | regenerates the paper's tables, numbers and figures from `results/` |
 | `tests/` | reproduction tests (see below) |
-| `docs/` | `REPRODUCE.md`, `EXTENDING.md`, `PROVENANCE.md`, `PITFALLS.md` |
+| `docs/` | `GLOSSARY.md` (paper term -> code), `REPRODUCE.md`, `EXTENDING.md`, `PROVENANCE.md`, `PITFALLS.md` |
 
 ## Quick start
 
@@ -35,8 +35,8 @@ python paper/make_all.py            # -> paper/out/numbers.json + figure CSVs
 bash paper/plots/plot_all.sh        # -> paper/out/*.pdf
 
 # 2. Schedule PolyBench with a paper checkpoint (single shot; GPU or CPU)
-python -m solo.pipeline --out runs/paper_seed0 --from_checkpoint checkpoints/stage2/seed0 --eval_sets benchmarks --device cuda:0
-#    -> runs/paper_seed0/eval_predictions_benchmarks_BS1.json
+python -m solo.pipeline --out runs/paper_seed0 --from_checkpoint checkpoints/stage2/seed0 --eval_sets polybench --device cuda:0
+#    -> runs/paper_seed0/eval_predictions_polybench_BS1.json
 
 # 3. Retrain stage 2 for one seed from the paper's stage-1 checkpoint (1 GPU, ~1 h)
 python -m solo.pipeline --out runs/seed0 --seed 0
@@ -44,14 +44,14 @@ python -m solo.pipeline --out runs/seed0 --seed 0
 python -m solo.pipeline --out runs/full --stage1 train --seed 0
 
 # 4. Time schedules (needs TiraLib + Tiramisu at the pinned versions, DEPENDENCIES.md)
-python -m solo.measure.performance --exp_dir runs/seed0 --eval_set benchmarks --beam_size 1 --local
+python -m solo.measure.performance --exp_dir runs/seed0 --eval_set polybench --beam_size 1 --local
 ```
 
 ## Tests
 
 ```bash
 pytest            # fast: paper numbers, stage-2 data builders, representation, converter (~1 min, needs the data)
-pytest -m slow    # + illegal-candidate builder (minutes on GPU)
+pytest -m slow    # + rejected-set builder (minutes on GPU)
 ```
 
 ## Data

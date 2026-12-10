@@ -1,15 +1,14 @@
-"""Build per-program candidate sets with metric-aligned rewards for score-ranking
-calibration (no new measurement; uses on-policy BS5 + init + expert).
+"""Stage-2 data: the legal set L(x) of every training program, with rewards (paper, §4.5).
 
-Per program, candidates = {legal BS5 generations} ∪ {expert} ∪ {empty}, each with
-  eff_t   = t if (legal and t <= init) else init          (evaluator fallback rule)
-  reward  = expert_t / eff_t                               (speedup vs expert; >1 beats expert)
-Only in-vocab schedules; deduped (min runtime); programs kept only if >=2 candidates
-with a reward spread (otherwise there is nothing to rank).
+L(x) = the program's measured legal top-5 candidates + the expert's schedule y*(x) + the empty schedule, each with
+its reward r(x, y) = t*(x) / min(t(x, y), t0(x)) (speedup over the expert; a candidate slower than the untransformed
+program earns the empty schedule's reward). Only schedules expressible in the model's vocabulary are kept,
+duplicates take their minimum runtime, and programs with fewer than 2 candidates or a log-reward spread below
+--min_spread (0.02) are dropped (nothing to rank). The ranking term of stage 2 orders L(x) by these rewards.
 
-Output: {prog: {"cands": [[sched, reward], ...], "fallback_reward": r0}} (+ meta).
-Opportunity weighting + reward-temperature are computed in train_calib.py so they
-can be ablated without rebuilding.
+Output: {"programs": {prog: {"cands": [[schedule, reward], ...], "fallback_reward": r0}}, ...}.
+The opportunity weight and the target exponent beta are applied at training time (solo.train.self_improvement).
+Run by solo.pipeline (step legal_set).
 """
 import argparse
 import json
@@ -27,9 +26,9 @@ def load(p):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--onpolicy", default="../data/onPolicy_training_perf_measurments_BS5.json")
-    ap.add_argument("--bsinit", default="../data/performance_results_training_BSinit.json")
-    ap.add_argument("--topscheds", default="../data/topScheds_1000000-1136591_compMap_autoSkewUnroll.json")
+    ap.add_argument("--top5_runtimes", default="../data/onPolicy_training_perf_measurments_BS5.json")
+    ap.add_argument("--untransformed_runtimes", default="../data/performance_results_training_BSinit.json")
+    ap.add_argument("--expert", default="../data/topScheds_1000000-1136591_compMap_autoSkewUnroll.json")
     ap.add_argument("--vocab", default="sft_baseline/vocab.json")
     ap.add_argument("--min_spread", type=float, default=0.02,
                     help="keep program only if log(max reward)-log(min reward) >= this.")
@@ -45,9 +44,9 @@ def main():
     def in_vocab(s):
         return all(t in Vset for t in lm_schedule_string_to_semantic_split(s))
 
-    onp = load(args.onpolicy)
-    bsinit = load(args.bsinit)
-    tps = load(args.topscheds)["top_schedules_per_program"]
+    onp = load(args.top5_runtimes)
+    bsinit = load(args.untransformed_runtimes)
+    tps = load(args.expert)["top_schedules_per_program"]
     static = {}
     if args.pool == "both":
         print("loading static pool ...")

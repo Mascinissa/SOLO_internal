@@ -1,3 +1,17 @@
+"""Compile and time schedules (paper, §5.1 "Experimental setup"; DEPENDENCIES.md for the toolchain).
+
+Reads RUN/eval_predictions_<set>_BS<k>.json (the candidates of each program) and RUN/config.yaml (tools.* paths, the
+source zips, the expert file of the evaluation set), compiles and executes every candidate with TiraLib, and writes
+RUN/performance_results_<set>_BS<k>.json: {prog: {schedule: {"success", "execution_times", "harness", "comment"}}}.
+Illegal schedules come back with success = false (they are rejected). PolyBench programs (those with an init sidecar)
+run under the official PolyBench-OMP harness (5 fresh-process runs, tagged in "harness"). Score the results with
+solo.evaluation.metrics (trimmed mean under the harness, else the minimum); the report this writes is a quick summary.
+
+    python -m solo.measure.performance --exp_dir RUN --eval_set polybench --beam_size 1 --local         # this machine
+    python -m solo.measure.performance --exp_dir RUN --eval_set polybench --beam_size 1 --num_jobs 30   # Slurm
+Optional TiraStore cache (tools.tirastore_*): reuses earlier measurements of the same (program, schedule).
+Slurm settings from the environment: SOLO_SLURM_CONSTRAINT, SOLO_SLURM_EXCLUDE, SOLO_SLURM_RESERVATION.
+"""
 import argparse
 import json
 import logging
@@ -646,7 +660,7 @@ def main():
                 "nodes": 1,
                 "ntasks": 1,
                 "cpus_per_task": 28,
-                "constraint": os.environ.get("SOLO_SLURM_CONSTRAINT"),   # node features; lab value in internal/lab_env.sh
+                "constraint": os.environ.get("SOLO_SLURM_CONSTRAINT"),   # node features, e.g. the paper machine's
                 "exclusive": True,
                 "mem": "100G",
                 "output": str(tmp_dir / f"worker_{i}.log"),
@@ -726,7 +740,7 @@ def main():
             print_report(report)
             
             # Save CSV if evaluating benchmarks
-            if args.eval_set == "benchmarks" and report.get("benchmark_details"):
+            if args.eval_set == "polybench" and report.get("benchmark_details"):
                 csv_out_path = Path(args.exp_dir) / f"benchmark_details_{args.eval_set}_BS{args.beam_size}.csv"
                 details = report["benchmark_details"]
                 if details:

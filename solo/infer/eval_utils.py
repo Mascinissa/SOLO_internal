@@ -1,3 +1,7 @@
+"""Diagnostic reports for predictions against the expert's schedules (edit distance, per-action accuracy, ...).
+Used by solo.infer.predict for eval_report_<set>_BS<k>.txt. Not part of the paper's metrics, which are speedups
+over the expert measured by solo.measure and scored by solo.evaluation.metrics.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

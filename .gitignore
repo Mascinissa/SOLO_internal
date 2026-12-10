@@ -5,4 +5,5 @@ __pycache__/
 .pytest_cache/
 paper/out/
 .test_tmp/
-solo-data/
+solo-data
+internal/relay/queue/

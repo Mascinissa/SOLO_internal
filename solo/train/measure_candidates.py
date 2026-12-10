@@ -12,11 +12,11 @@ fastest of them.
 Workflow (each step is a separate command; the measurements are the expensive part, run them on a cluster):
   1. decode   python -m solo.infer.predict --exp_dir RUN --ckpt_name best_model.pt --eval_set training --beam_size 5
               python -m solo.infer.predict --exp_dir RUN --ckpt_name best_model.pt --eval_set training --beam_size 15
-              python -m solo.train.collect_candidates expert --exp_dir RUN      # LOOPer's top-5 + "" per program
+              python -m solo.train.measure_candidates expert --exp_dir RUN      # LOOPer's top-5 + "" per program
   2. measure  python -m solo.measure.performance --exp_dir RUN --eval_set training --beam_size 5   [--local]
               python -m solo.measure.performance --exp_dir RUN --eval_set training --beam_size 6   [--local] (expert list)
               python -m solo.measure.feasibility --exp_dir RUN --eval_set training --beam_size 15  [--local]
-  3. convert  python -m solo.train.collect_candidates convert --exp_dir RUN --out DIR
+  3. convert  python -m solo.train.measure_candidates convert --exp_dir RUN --out DIR
 RUN is a directory with config.yaml (data + model) and the stage-1 checkpoint (best_model.pt, vocab.json).
 """
 import argparse, json, os

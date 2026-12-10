@@ -1,3 +1,13 @@
+"""Schedule string formats (paper, §4.3 "Program and schedule representations").
+
+A schedule is a sequence of transformations, written as one string with comp-level names, e.g.
+    comp00.Interchange(L0,L1)+comp01.Tile2D(L1,L2,32,64)+comp01.Unroll(L-1,8)
+compNN is the program's NN-th computation (the name mapping per program is in the expert files' mapping_dict),
+L<i> a loop level, L-1 the innermost. Formats handled here:
+  - the model's tokens ("semantic split"): comp00 Interchange L0 L1 comp01 ... <-> the string
+  - TiraLib's schedule syntax with the real computation names <-> the string (for compiling and timing)
+The empty string is the empty schedule (no transformation).
+"""
 import re
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple, Any
 from tqdm.auto import tqdm

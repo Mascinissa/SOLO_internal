@@ -21,7 +21,7 @@ Only the measurements change; the model code does not.
    so the training targets reflect the new machine.
 2. Retrain stage 1 on the re-ranked expert lists: `python -m solo.pipeline --out runs/new --only stage1`
    (skip if the expert's best schedule per program did not change).
-3. Re-collect the stage-2 candidates of that stage-1 model (`solo.train.collect_candidates`, RUN = `runs/new/stage1`),
+3. Re-collect the stage-2 candidates of that stage-1 model (`solo.train.measure_candidates`, RUN = `runs/new/stage1`),
    with a fresh TiraStore cache tag, and point `configs/data.yaml: measurements` at the new files.
 4. Run stage 2 from it: `python -m solo.pipeline --out runs/new --stage1 train` (stage 1 is skipped, already done).
 
@@ -33,8 +33,8 @@ Stage 1 needs, per training program, the expert's schedules ranked by runtime (`
 transformation means new tokens, a new vocabulary and retraining from stage 1.
 
 ## Change the recipe
-- Loss weights and schedule: `configs/stage2_self_improve.yaml` (the comments map each key to the paper's symbols).
-  `legality_w` is the feasibility/speed dial (0 = no legality term).
+- Loss weights and schedule: `configs/stage2_self_improvement.yaml` (the comments map each key to the paper's symbols).
+  `legality_weight` is the feasibility/speed dial (0 = no legality term).
 - Deployment policies (SOLO@M variants): `solo/evaluation/policies.py`; evaluate offline on ranked, measured beams
   (`solo.infer.ranked` + `solo.measure.performance`) before spending compiler time online.
 - Scoring: only in `solo/evaluation/metrics.py`; if you change a rule on purpose, regenerate
@@ -42,6 +42,6 @@ transformation means new tokens, a new vocabulary and retraining from stage 1.
 
 ## Things that did not work (so you do not repeat them)
 Pairwise preference optimization (DPO) collapses to the empty schedule; a learned reranker over the beam does not
-transfer out of distribution; ranking calibration on LOOPer's offline exploration pool instead of the model's own
-candidates loses ~6% and doubles rejections; more self-improvement rounds help the synthetic set but not PolyBench.
-Details and numbers: paper §5.6 and the internal experiment registry.
+transfer out of distribution; the main recipe on LOOPer's offline exploration pool instead of the model's own
+measured candidates ("main recipe on the offline pool", Table 2) loses 6.3% and raises rejections by 85%; more self-improvement rounds help the synthetic set but not PolyBench.
+Details and numbers: paper §5.7.

@@ -1,23 +1,28 @@
-"""Decoupled-legality 3rd stage (lab-mate's L_legal ported onto our recipe).
+"""Stage 2: self-improvement on measured candidates (paper, §4.5).
 
-Warm-starts from a frozen single-pass checkpoint and adds ONE decoupled term that pushes the
-model's selection-score mass onto the legal candidate set, WITHOUT touching the speed ranking.
-Per program p, with legal candidates L (measured reward r_i) and hard illegal negatives I:
+Fine-tunes the stage-1 model with one loss of three terms, all acting on the model's selection score
+s(y|x) = log p(y|x) / |y|^alpha, the quantity decoding follows (the beam search in solo.infer normalizes length
+with the closely related ((5 + |y|) / 6)^alpha; see docs/PITFALLS.md):
 
-  s_i     = logpi(y_i)/|y_i|^len_penalty                    selection score (beam-search ranks by this)
-  L_rank  = opportunity-weighted CE( softmax(beta*log r | L) || softmax(s/tau | L) )   # LEGAL ONLY
-  L_legal = -( logsumexp_{i in L}(s_i/tau) - logsumexp_{i in L u I}(s_i/tau) )  = -log Pr[legal]
-  L_anc   = CE(runtime-best target y*), over ALL programs; empty-target progs down-weighted
-  L       = anchor_weight*L_anc + calib_rank_weight*L_rank + legality_w*L_legal
+  anchor    l_anc  = w(x) * cross-entropy of the anchor target y+(x); w = eta for programs whose y+ is empty, else 1
+  ranking   l_rank = opportunity-weighted H(q, p) over the legal set L(x), with
+                     p = softmax(s / tau) over L(x),  q proportional to r(x, y)^beta,
+                     omega(x) = min(log(t0 / best time in L(x)), c), computed as log(max r / min r) over L(x)
+  legality  l_leg  = opportunity-weighted -log P[legal | x], P = sum_{L(x)} e^s / sum_{L(x) u R(x)} e^s
+  loss      = lambda_anc * l_anc + lambda_rank * l_rank + lambda_leg * l_leg,
+              lambda_rank and lambda_leg ramped linearly from 0 over the first rank_ramp_epochs
 
-Because the illegal candidates never enter L_rank, the speed objective is unchanged by construction;
-legality_w (= lambda) trades feasibility against speed. legality_w=0 recovers the legal-only recipe.
-L_legal is a RANKING pressure (lift legal scores above illegal), not token-level suppression, so
-generation is not damaged. Single model, likelihood only — no head, no unfreezing, no inference filter.
+The rejected set R(x) enters only the legality term, so the speed objective is unchanged; lambda_leg (legality_weight)
+is the dial between legality and speed (0 = no legality term).
 
-Data (data.calib_file, legality format from build_calib_legality.py):
-  {prog: {"cands": [[sched, reward], ...],   # legal, with rewards
-          "illegal_cands": [sched, ...]}}     # hard illegal negatives (no reward)
+Config keys (configs/stage2_self_improvement.yaml) -> paper symbols: anchor_weight = lambda_anc,
+anchor_empty_weight = eta, rank_weight = lambda_rank, legality_weight = lambda_leg, length_exponent = alpha,
+target_exponent = beta, opportunity_cap = c, score_temperature = tau (1 in the paper), max_legal / max_rejected =
+caps on |L(x)| and |R(x)|. Data: data.anchor_targets_file (solo.train.build_anchor_targets) and
+data.legal_and_rejected_sets_file (solo.train.build_rejected_set).
+
+    python -m solo.train.self_improvement --exp_dir RUN    # normally run by solo.pipeline (step stage2)
+This is the script of the paper's runs, unchanged apart from imports and config key names (docs/PROVENANCE.md).
 """
 import argparse
 import json
@@ -35,10 +40,10 @@ from solo.io import load_json, load_pickle
 from solo.data import Vocab
 from solo.model import Vector2TextTransformer
 from solo.schedules import lm_schedule_string_to_semantic_split
-from solo.train.sft import cosine_warmup_lambda, setup_logger, set_seed, _amp_ctx
+from solo.train.behavioral_cloning import cosine_warmup_lambda, setup_logger, set_seed, _amp_ctx
 
-MAXC = 12   # cap legal candidates per program (overridable via training.calib_maxc)
-MAXI = 8    # cap illegal negatives per program (overridable via training.calib_maxi)
+MAXC = 12   # cap legal candidates per program (overridable via training.max_legal)
+MAXI = 8    # cap illegal negatives per program (overridable via training.max_rejected)
 
 
 def _ids(vocab, toks):
@@ -149,16 +154,16 @@ def main():
     set_seed(tcfg.get("seed", 0))
     device = tcfg.get("device", "cuda:0")
     global MAXC, MAXI
-    MAXC = int(tcfg.get("calib_maxc", MAXC))
-    MAXI = int(tcfg.get("calib_maxi", MAXI))
+    MAXC = int(tcfg.get("max_legal", MAXC))
+    MAXI = int(tcfg.get("max_rejected", MAXI))
 
     program_dict = {}
     for p in dcfg["program_representation_pkls"]:
         program_dict.update(load_pickle(p))
     train_set = set(load_json(dcfg["splits_json"])["training_program_names"])
     train_names = [n for n in program_dict if n in train_set]
-    anchors = {k: v[0][0] for k, v in load_json(dcfg["anchor_file"])["top_schedules_per_program"].items()}
-    calib = load_json(dcfg["calib_file"])["programs"]
+    anchors = {k: v[0][0] for k, v in load_json(dcfg["anchor_targets_file"])["top_schedules_per_program"].items()}
+    calib = load_json(dcfg["legal_and_rejected_sets_file"])["programs"]
     tok = lm_schedule_string_to_semantic_split
     train_ex = build_examples(program_dict, train_names, anchors, calib, tok)
     input_dim = len(train_ex[0][0][0])
@@ -193,17 +198,17 @@ def main():
         opt, lambda e: cosine_warmup_lambda(e, tcfg.get("warmup_epochs", 0), epochs))
     use_amp = tcfg.get("use_amp", True)
     grad_clip = tcfg.get("grad_clip", 1.0)
-    rankw = tcfg.get("calib_rank_weight", 2.0)
+    rankw = tcfg.get("rank_weight", 2.0)
     anchorw = tcfg.get("anchor_weight", 0.5)
     empty_w = tcfg.get("anchor_empty_weight", 0.15)
-    r_sharp = tcfg.get("reward_sharpness", 4.0)
-    s_temp = tcfg.get("score_temp", 1.0)
-    lenp = tcfg.get("len_penalty", 0.6)
-    opp_cap = tcfg.get("opp_cap", 3.0)
-    legality_w = tcfg.get("legality_w", 1.0)   # lambda; 0 recovers legal-only recipe
-    rank_warmup = tcfg.get("calib_rank_warmup_epochs", 0)  # ramp rankw & legality_w 0->target; 0 = constant
+    r_sharp = tcfg.get("target_exponent", 4.0)
+    s_temp = tcfg.get("score_temperature", 1.0)
+    lenp = tcfg.get("length_exponent", 0.6)
+    opportunity_cap = tcfg.get("opportunity_cap", 3.0)
+    legality_weight = tcfg.get("legality_weight", 1.0)   # lambda; 0 recovers legal-only recipe
+    rank_warmup = tcfg.get("rank_ramp_epochs", 0)  # ramp rankw & legality_weight 0->target; 0 = constant
     save_every = tcfg.get("save_every_epochs", 999)
-    logger.info(f"legality_w={legality_w} rankw={rankw} rank_warmup={rank_warmup} anchorw={anchorw} "
+    logger.info(f"legality_weight={legality_weight} rankw={rankw} rank_warmup={rank_warmup} anchorw={anchorw} "
                 f"empty_w={empty_w} r_sharp={r_sharp} s_temp={s_temp} lenp={lenp} lr={lr} epochs={epochs} "
                 f"MAXC={MAXC} MAXI={MAXI}")
 
@@ -212,7 +217,7 @@ def main():
         # warm up BOTH selection-shaping terms together (the "stage boundary" replacement), so the
         # anchor forms generation before ranking/legality sharpen selection. 0 => constant weights.
         ramp = min(1.0, epoch / rank_warmup) if rank_warmup else 1.0
-        rankw_eff, legality_eff = rankw * ramp, legality_w * ramp
+        rankw_eff, legality_eff = rankw * ramp, legality_weight * ramp
         t0, agg_r, agg_a, agg_l, nb = time.time(), 0.0, 0.0, 0.0, 0
         for src, src_pad, a_inp, a_out, cinp, cout, valid, reward, iinp, iout, ivalid, empty_mask in loader:
             src, src_pad = src.to(device), src_pad.to(device)
@@ -236,7 +241,7 @@ def main():
                 # opportunity weight (from legal rewards; identical to single-pass "spread")
                 lmax = torch.log(reward.masked_fill(~valid, 0.0).amax(1).clamp_min(1e-6))
                 lmin = torch.log(torch.where(valid, reward, torch.full_like(reward, 1e9)).amin(1).clamp_min(1e-6))
-                opp = (lmax - lmin).clamp(0, opp_cap)
+                opp = (lmax - lmin).clamp(0, opportunity_cap)
 
                 # (a) runtime ranking — LEGAL ONLY (unchanged speed objective)
                 logp = F.log_softmax(score.masked_fill(~valid, neg) / s_temp, dim=1)

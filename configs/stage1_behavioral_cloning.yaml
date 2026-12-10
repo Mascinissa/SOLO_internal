@@ -1,4 +1,4 @@
-# Stage 1: behavioral cloning of the expert (solo/train/sft.py). Paper checkpoint: checkpoints/stage1/best_model.pt
+# Stage 1: behavioral cloning of the expert (solo/train/behavioral_cloning.py). Paper checkpoint: checkpoints/stage1/best_model.pt
 training:
   batch_size: 1024
   lr: 5.0e-4

@@ -1,4 +1,5 @@
-"""Vocab, Dataset, and example/collate helpers for schedule prediction."""
+"""Vocabulary of schedule tokens, the (program representation, target schedule) dataset, and batching helpers.
+"""
 import re
 from collections import Counter
 from typing import Any, Dict, List, Tuple

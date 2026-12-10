@@ -1,12 +1,12 @@
-"""Beam-size frontier decode: record per-candidate rank + model selection score.
+"""Ranked candidates for SOLO@M (paper, §4.6 and §5.4): the model's top-K decodes with rank and selection score.
 
 For the scaling / deployment-policy experiment. Decodes a trained model at one beam size on an
 eval set and writes TWO files into --exp_dir:
 
-  eval_predictions_<set>_BS<N>.json   relay-compatible {prog: {top_predictions:[unique sched strs in
-                                      rank order], top_targets:[...], mapping_dict:{...}}} — this is what
-                                      dist_performance_eval.py compiles + runs.
-  beam_meta_<set>_BS<N>.json          the extra record the relay drops: per program the FULL ranked beam
+  eval_predictions_<set>_BS<N>.json   {prog: {top_predictions:[unique sched strs in
+                                      rank order], top_targets:[...], mapping_dict:{...}}}: what
+                                      solo.measure.performance compiles and times.
+  beam_meta_<set>_BS<N>.json          the extra record solo.measure ignores: per program the FULL ranked beam
                                       list {prog: {beams:[{rank, schedule, score}], initial_time,
                                       expert_schedule, expert_time}}. rank is explicit and survives dedup;
                                       score is the beam-search length-normalized sequence score the model
@@ -99,7 +99,7 @@ def main():
                     help="config.yaml to read data paths from (default: exp_dir/config.yaml). Use a "
                          "/workspace config when the relay has rewritten exp_dir/config.yaml to cluster paths.")
     ap.add_argument("--ckpt_name", default="last_model.pt")
-    ap.add_argument("--eval_set", default="benchmarks")
+    ap.add_argument("--eval_set", default="polybench")
     ap.add_argument("--beam_size", type=int, required=True)
     ap.add_argument("--max_len", type=int, default=75)
     ap.add_argument("--len_penalty", type=float, default=0.6)

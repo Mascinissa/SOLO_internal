@@ -9,19 +9,19 @@ pinned versions (DEPENDENCIES.md) and, for the full suite, a cluster.
 python paper/make_all.py && bash paper/plots/plot_all.sh
 pytest tests/test_paper_numbers.py        # asserts the camera-ready values
 ```
-`paper/out/numbers.json` holds Table 1, the §5.1–§5.5 numbers (counts, medians, Pluto/Pearl comparisons, Fig 2 curves,
+`paper/out/numbers.json` holds Table 1, the §5.2–§5.6 numbers (counts, medians, Pluto/Pearl comparisons, Fig 2 curves,
 search cost); the CSVs and PDFs are Figures 1–5. All read `results/` only.
 
 | Paper item | Source in `results/` | Script |
 |---|---|---|
-| Table 1, §5.1 | `solo0/seed*.json.gz` (7 seeds), `stage1.json.gz`, `looper_costmodel_top30.json.gz`, `polybench_baselines.json.gz` | `paper/make_all.py` |
+| Table 1, §5.2 | `solo0/seed*.json.gz` (7 seeds), `stage1.json.gz`, `looper_costmodel_top30.json.gz`, `polybench_baselines.json.gz` | `paper/make_all.py` |
 | Fig 1 (per kernel / size) | same | `paper/plots/fig1.py` |
 | Fig 2 (speedup vs executions) | `frontier/seed*.json.gz` (SOLO@M), `looper_costmodel_top30` (top-M), `execguided_expert_search.json.gz` | `paper/execguided.py`, `paper/plots/fig2.py` |
 | Fig 3 (cost vs quality) | the above + `search_cost.json.gz` | `paper/plots/fig3.py` |
-| Fig 4, §5.5 (feasibility) | `frontier/seed*.json.gz` (decode widths 1–30) | `paper/feasibility.py`, `paper/plots/fig4.py` |
-| Fig 5, §5.2 (Pluto, Pearl) | `polybench_baselines.json.gz` (gcc -O3, Pluto times) + `solo0` | `paper/plots/fig5.py` |
+| Fig 4, §5.6 (rejected schedules) | `frontier/seed*.json.gz` (decode widths 1–30) | `paper/feasibility.py`, `paper/plots/fig4.py` |
+| Fig 5, §5.3 (Pluto, Pearl) | `polybench_baselines.json.gz` (gcc -O3, Pluto times) + `solo0` | `paper/plots/fig5.py` |
 
-Not covered by the bundle: Table 2 and §5.6 (ablations on the synthetic set), the second-machine experiment (§5.2), and
+Not covered by the bundle: Table 2 and §5.7 (ablations on the synthetic set), the second-machine experiment (§5.2), and
 Pearl's own numbers (from Pearl's authors). Their sources are listed in the internal handoff.
 
 ## Level 2: the models (GPU)
@@ -46,8 +46,8 @@ candidates again (below).
 ## Level 3: timing schedules
 
 ```bash
-python -m solo.measure.performance --exp_dir runs/seed0 --eval_set benchmarks --beam_size 1 --local   # PolyBench, sequential
-python -m solo.measure.performance --exp_dir runs/seed0 --eval_set benchmarks --beam_size 1 --num_jobs 30   # Slurm
+python -m solo.measure.performance --exp_dir runs/seed0 --eval_set polybench --beam_size 1 --local   # PolyBench, sequential
+python -m solo.measure.performance --exp_dir runs/seed0 --eval_set polybench --beam_size 1 --num_jobs 30   # Slurm
 ```
 Absolute times depend on the machine (paper: dual-socket Intel Xeon E5-2680 v4, 28 threads). Speedups are relative to
 the expert's times in `configs/data.yaml`'s schedule files, which were measured on that machine; on another machine,
@@ -55,5 +55,5 @@ re-time the expert's schedules and the untransformed programs first (`solo.measu
 
 ## Stage-2 data from scratch
 The stage-2 measurements of the stage-1 model's candidates ship with the data. To re-collect them (new compiler,
-expert or machine): `python -m solo.train.collect_candidates --help` (decode beam-5 and beam-15 on the 125k training
+expert or machine): `python -m solo.train.measure_candidates --help` (decode beam-5 and beam-15 on the 125k training
 programs, time / legality-check them, convert). This is a cluster-scale job.

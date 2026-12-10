@@ -1,3 +1,8 @@
+"""Program representation (paper, §4.3): walks the program's loop nest in pre-order and emits one vector per loop
+and per computation (loop bounds, iteration-domain rows, the computation's autoencoder embedding, ...), the
+sequence the model's encoder reads. Also builds the comp-level name mapping (compNN <-> real computation name).
+Used by solo.representation.build.
+"""
 import pickle
 from tqdm.auto import tqdm
 import numpy as np

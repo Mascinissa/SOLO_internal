@@ -1,4 +1,4 @@
-"""Fig 4 / §5.5: why a schedule is rejected. One class per candidate (best -> worst):
+"""Fig 4 / §5.6: why a schedule is rejected. One class per candidate (best -> worst):
 runnable (legal and timed; the empty schedule counts as runnable) | illegal (violates dependences) |
 semantically_invalid (inapplicable: names loops/computations the program lacks) | syntactically_invalid (malformed)."""
 ORDER = ["runnable", "illegal", "semantically_invalid", "syntactically_invalid"]

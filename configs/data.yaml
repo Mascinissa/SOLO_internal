@@ -1,6 +1,6 @@
-# Input data: the SOLO data release (layout in its README.md). Every path below is relative to `data_root`
-# (set it here or with --data_root). Lab: an assembled copy (internal/make_data_release.py).
-data_root: /workspace/solo_data
+# Input data: the SOLO data release (README "Data"; layout in solo-data/README.md). Every path below is relative to
+# data_root (set it here or with --data_root); a relative data_root is relative to the repo root.
+data_root: solo-data
 data:
   # program representations (output of the representation pipeline, solo/representation).
   # Keep this order: stage 1 builds its example list in it, which fixes the shuffling.
@@ -11,25 +11,27 @@ data:
   # expert (LOOPer execution-guided) schedules + times + comp-level name mapping, training programs
   schedules_json: expert/training.json
   custom_eval_sets:
-    perfSet2k:          # synthetic held-out set (2,133 programs scored)
-      schedules_json: expert/perfSet2k.json
-      program_representation_pkl: representations/perfSet2k.pkl
-    benchmarks:         # PolyBench, camera-ready inputs (gemver + gramschmidt rebuilt from the executed sources)
+    synthetic_heldout:  # the paper's synthetic held-out set (2k programs; 2,133 scored)
+      schedules_json: expert/synthetic_heldout.json
+      program_representation_pkl: representations/synthetic_heldout.pkl
+    polybench:          # PolyBench (150 programs), camera-ready inputs (gemver + gramschmidt rebuilt from the executed sources)
       schedules_json: expert/polybench.json
       program_representation_pkl: representations/polybench.pkl
   # program sources to compile and time (solo.measure): generator .cpp per program; PolyBench with its init sidecars
   raw_data_zip_files:
     - sources/training_generators.zip
-    - sources/perfSet2k_generators.zip
+    - sources/synthetic_heldout_generators.zip
     - sources/polybench.zip
-# stage-2 measurements (the stage-1 model's own candidates, compiled + timed once, offline)
-measurements:
-  onpolicy_bs5_json: stage2/candidates_bs5.json       # beam-5 generations + runtimes, expert top-5 + runtimes
-  bsinit_json: stage2/untransformed.json              # untransformed runtimes
-  feasibility_bs15_json: stage2/legality_bs15.json    # beam-15 legality labels
-# Tiramisu toolchain, needed only to compile / check / time schedules (solo.measure). Paths on the measuring machine.
+# stage-2 measurements: the stage-1 model's own candidates, measured once (paper, §4.5 "Measuring the model's
+# own candidates"); produced by solo.train.measure_candidates
+stage2_measurements:
+  top5_runtimes: stage2/top5_runtimes.json                    # runtimes of the model's top-5 candidates and the expert's top 5
+  untransformed_runtimes: stage2/untransformed_runtimes.json  # t0: runtime of the untransformed program
+  top15_legality: stage2/top15_legality.json                  # legality of the model's top-15 candidates
+# Tiramisu toolchain, needed only to compile / check / time schedules (solo.measure): install it yourself
+# (DEPENDENCIES.md) and set the paths as seen on the machine that runs the measurements.
 tools:
-  tiralib_path: /scratch/mm12191/Tiralib_PlBnchHrnss_OMP/TiraLib/   # TiraLib checkout at the pinned commit (DEPENDENCIES.md)
-  tirastore_path: /scratch/mm12191/TiraStore                         # optional measurement cache: TiraStore checkout ...
-  tirastore_db_path: /home/mm12191/SCRATCH_link/Central-TiraStore/polybenchHarnessOMP-cache.db   # ... and its database
-  tirastore_source_project: GenOpt-perfEval
+  tiralib_path: ""              # TiraLib checkout at the pinned commit
+  tirastore_path: ""            # optional measurement cache: TiraStore checkout ...
+  tirastore_db_path: ""         # ... and its database file (one per machine / toolchain version, docs/PITFALLS.md)
+  tirastore_source_project: ""  # optional tag stored with each cached measurement

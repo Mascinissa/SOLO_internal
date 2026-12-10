@@ -1,4 +1,4 @@
-"""Beam-search evaluation for a trained schedule predictor.
+"""Single-shot predictions, SOLO@0 (paper, §4.4 "decoding"): beam search, beam 1 in the paper's results.
 
 Loads the experiment's config + best_model.pt and writes:
     eval_predictions_<eval_set>_BS<beam>.json   — raw predictions per program

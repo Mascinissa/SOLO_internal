@@ -4,7 +4,7 @@
     python paper/make_all.py            # writes paper/out/{numbers.json, fig1_data.csv, ..., fig5_data.csv}
     bash paper/plots/plot_all.sh        # renders the five figures from those CSVs
 
-Seeds: Table 1, §5.1, Figs 1 and 5 use the 7 SOLO@0 seeds; Figs 2-4 use the 5 seeds with beam-30 decodes."""
+Seeds: Table 1, §5.2, Figs 1 and 5 use the 7 SOLO@0 seeds; Figs 2-4 use the 5 seeds with beam-30 decodes."""
 import collections, csv, json, os, statistics as st, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from paper.data import *
@@ -20,7 +20,7 @@ def write_csv(name, header, rows):
     with open(os.path.join(OUT, name), "w", newline="") as f:
         w = csv.writer(f); w.writerow(header); w.writerows(rows)
 
-# ------------------------------------------------ Table 1 + §5.1 ------------------------------------------------
+# ------------------------------------------------ Table 1 + §5.2 (main results) ------------------------------------------------
 S = solo0(); seeds = list(S); L = looper_top1(); S1 = stage1()
 R = {s: vs_expert(T(S[s])) for s in seeds}; LR = vs_expert(T(L)); R1 = vs_expert(T(S1))
 m = lambda f: st.mean(f(s) for s in seeds)
@@ -46,7 +46,7 @@ kk = collections.defaultdict(list)
 for p in PROGRAMS: kk[kernel(p)].append(LR[p])
 N["LOOPer worst kernels"] = sorted(((k, round(geomean(v), 3)) for k, v in kk.items()), key=lambda x: x[1])[:3]
 
-# ------------------------------------------------ Fig 1 (+ §5.1 examples) ------------------------------------------------
+# ------------------------------------------------ Fig 1 (+ §5.2 examples) ------------------------------------------------
 groups = [("kernel", k, [p for p in PROGRAMS if kernel(p) == k]) for k in sorted({kernel(p) for p in PROGRAMS})] + \
          [("size", z, [p for p in PROGRAMS if size(p) == z]) for z in SIZES]
 R5 = {s: vs_expert(d) for s, d in solo_at_M(5).items()}
@@ -90,7 +90,7 @@ rows += [("LOOPer", f"top-{M}", wall[f"LOOPer top-{M}"], vs_gcc(looper_best_of(M
 rows += [("exec", "full search", round(exec_wall, 1), vs_gcc(EXPERT))]
 write_csv("fig3_data.csv", ["method", "label", "wall_s", "gcc_speedup"], [(a, b, c, round(d, 3)) for a, b, c, d in rows])
 
-# ------------------------------------------------ Fig 4 + §5.5 ------------------------------------------------
+# ------------------------------------------------ Fig 4 + §5.6 (rejected schedules) ------------------------------------------------
 from paper.feasibility import classify, ORDER
 KS = [1, 2, 3, 5, 10, 15, 20, 30]
 byK = {K: collections.Counter() for K in KS}; per = collections.Counter()

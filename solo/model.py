@@ -1,4 +1,4 @@
-"""Vector2TextTransformer for schedule prediction.
+"""The model (paper, §4.4): an encoder-decoder Transformer of about 2M parameters (Vector2TextTransformer).
 
 Encoder takes a sequence of program vectors (loop-nest pre-order traversal),
 decoder autoregressively emits a sequence of semantic schedule tokens.

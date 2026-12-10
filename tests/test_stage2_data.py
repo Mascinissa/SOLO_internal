@@ -12,9 +12,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DCFG = yaml.safe_load(open(os.path.join(REPO, "configs/data.yaml")))
 ROOT = os.path.join(REPO, os.environ.get("SOLO_DATA_ROOT", DCFG["data_root"]))
 P = lambda rel: os.path.join(ROOT, rel)
-M = {k: P(v) for k, v in DCFG["measurements"].items()}
-REF = {"targets": P("stage2/reference/targets.json"), "candidates": P("stage2/reference/candidates.json"),
-       "illegal": P("stage2/reference/candidates_with_illegal.json")}
+M = {k: P(v) for k, v in DCFG["stage2_measurements"].items()}
+REF = {"anchor_targets": P("stage2/reference/anchor_targets.json"), "legal_set": P("stage2/reference/legal_set.json"),
+       "legal_and_rejected_sets": P("stage2/reference/legal_and_rejected_sets.json")}
 pytestmark = pytest.mark.skipif(not all(os.path.exists(f) for f in [*M.values(), *REF.values()]),
                                 reason="data release (data_root) not available")
 OUT = tempfile.mkdtemp(prefix="solo_test_", dir=os.environ.get("SOLO_TMP") or os.makedirs(os.path.join(REPO, ".test_tmp"), exist_ok=True) or os.path.join(REPO, ".test_tmp"))
@@ -28,33 +28,33 @@ def _cleanup():
 def run(module, *a):
     subprocess.run([sys.executable, "-m", module, *map(str, a)], check=True, cwd=REPO, capture_output=True)
 
-def test_targets_match_paper():
-    out = os.path.join(OUT, "targets.json")
-    run("solo.train.build_targets", "--onpolicy", M["onpolicy_bs5_json"], "--bsinit", M["bsinit_json"],
-        "--topscheds", P(DCFG["data"]["schedules_json"]), "--out", out)
-    a = json.load(open(out))["top_schedules_per_program"]; b = json.load(open(REF["targets"]))["top_schedules_per_program"]
+def test_anchor_targets_match_paper():
+    out = os.path.join(OUT, "anchor_targets.json")
+    run("solo.train.build_anchor_targets", "--top5_runtimes", M["top5_runtimes"], "--untransformed_runtimes", M["untransformed_runtimes"],
+        "--expert", P(DCFG["data"]["schedules_json"]), "--out", out)
+    a = json.load(open(out))["top_schedules_per_program"]; b = json.load(open(REF["anchor_targets"]))["top_schedules_per_program"]
     assert a == b          # the trainer only reads top_schedules_per_program (anchor = entry [0][0])
 
-def test_candidates_match_paper():
-    out = os.path.join(OUT, "candidates.json")
-    run("solo.train.build_candidates", "--onpolicy", M["onpolicy_bs5_json"], "--bsinit", M["bsinit_json"],
-        "--topscheds", P(DCFG["data"]["schedules_json"]), "--vocab", os.path.join(REPO, "checkpoints/stage1/vocab.json"), "--out", out)
-    assert json.load(open(out)) == json.load(open(REF["candidates"]))
+def test_legal_set_matches_paper():
+    out = os.path.join(OUT, "legal_set.json")
+    run("solo.train.build_legal_set", "--top5_runtimes", M["top5_runtimes"], "--untransformed_runtimes", M["untransformed_runtimes"],
+        "--expert", P(DCFG["data"]["schedules_json"]), "--vocab", os.path.join(REPO, "checkpoints/stage1/vocab.json"), "--out", out)
+    assert json.load(open(out)) == json.load(open(REF["legal_set"]))
 
 @pytest.mark.slow
-def test_illegal_candidates_match_paper():
-    cands = os.path.join(OUT, "candidates.json")
-    if not os.path.exists(cands): test_candidates_match_paper()
+def test_legal_and_rejected_sets_match_paper():
+    cands = os.path.join(OUT, "legal_set.json")
+    if not os.path.exists(cands): test_legal_set_matches_paper()
     cfg = os.path.join(OUT, "score.yaml")
     yaml.safe_dump({"model": yaml.safe_load(open(os.path.join(REPO, "configs/model.yaml")))["model"],
                     "data": {"program_representation_pkls": [P(x) for x in DCFG["data"]["program_representation_pkls"]]}}, open(cfg, "w"))
-    out = os.path.join(OUT, "illegal.json")
+    out = os.path.join(OUT, "legal_and_rejected_sets.json")
     dev = os.environ.get("SOLO_DEVICE", "cuda:0")
-    run("solo.train.build_illegal", "--calib", cands, "--feas", M["feasibility_bs15_json"], "--onpolicy", M["onpolicy_bs5_json"],
+    run("solo.train.build_rejected_set", "--legal_set", cands, "--top15_legality", M["top15_legality"], "--top5_runtimes", M["top5_runtimes"],
         "--vocab", os.path.join(REPO, "checkpoints/stage1/vocab.json"), "--model_config", cfg,
-        "--score_ckpt", os.path.join(REPO, "checkpoints/stage1/best_model.pt"), "--len_penalty", 0.6, "--n_illegal", 8,
+        "--stage1_ckpt", os.path.join(REPO, "checkpoints/stage1/best_model.pt"), "--length_exponent", 0.6, "--max_rejected", 8,
         "--device", dev, "--out", out)
-    a = json.load(open(out))["programs"]; b = json.load(open(REF["illegal"]))["programs"]
+    a = json.load(open(out))["programs"]; b = json.load(open(REF["legal_and_rejected_sets"]))["programs"]
     assert set(a) == set(b)
     same = sum(a[p] == b[p] for p in a)
     assert same / len(a) > 0.99, f"{same}/{len(a)} programs identical"   # float-level score ties may reorder a few
