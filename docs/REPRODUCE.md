@@ -9,7 +9,7 @@ pinned versions (DEPENDENCIES.md) and, for the full suite, a cluster.
 python paper/make_all.py && bash paper/plots/plot_all.sh
 pytest tests/test_paper_numbers.py        # asserts the camera-ready values
 ```
-`paper/out/numbers.json` holds Table 1, the §5.2–§5.6 numbers (counts, medians, Pluto/Pearl comparisons, Fig 2 curves,
+`paper/out/numbers.json` holds Table 1, Table 2 and the §5.2–§5.7 numbers (counts, medians, Pluto/Pearl comparisons, Fig 2 curves,
 search cost); the CSVs and PDFs are Figures 1–5. All read `results/` only.
 
 | Paper item | Source in `results/` | Script |
@@ -20,9 +20,10 @@ search cost); the CSVs and PDFs are Figures 1–5. All read `results/` only.
 | Fig 3 (cost vs quality) | the above + `search_cost.json.gz` | `paper/plots/fig3.py` |
 | Fig 4, §5.6 (rejected schedules) | `frontier/seed*.json.gz` (decode widths 1–30) | `paper/feasibility.py`, `paper/plots/fig4.py` |
 | Fig 5, §5.3 (Pluto, Pearl) | `polybench_baselines.json.gz` (gcc -O3, Pluto times) + `solo0` | `paper/plots/fig5.py` |
+| Table 2, §5.7 (ablations and alternatives), §5.2 second machine | `synthetic_heldout/`, `polybench_old_harness/`, `second_machine.json` | `paper/ablations.py` (run by `make_all.py`) |
 
-Not covered by the bundle: Table 2 and §5.7 (ablations on the synthetic set), the second-machine experiment (§5.2), and
-Pearl's own numbers (from Pearl's authors). Their sources are listed in the internal handoff.
+Not recomputable from the bundle: the second-machine result (§5.2; summary values only) and Pearl's own numbers
+(from Pearl's authors). Everything else, including Table 2 and §5.7, regenerates from `results/`.
 
 ## Level 2: the models (GPU)
 

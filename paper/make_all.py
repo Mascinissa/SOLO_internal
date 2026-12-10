@@ -132,5 +132,8 @@ PEARL_KERNELS = {"2mm", "3mm", "adi", "atax", "bicg", "deriche", "doitgen", "fdt
 N["Pearl kernels: SOLO@0 over gcc on the 17 / on all 30"] = [st.mean(geomean(RG[s][p] for p in PROGRAMS if kernel(p) in PEARL_KERNELS) for s in RG),
                                                              N["over gcc: SOLO@0 / expert / Pluto"][0]]
 
+# ------------------------------------------------ Table 2 + §5.7 (ablations), §5.2 second machine ------------------------------------------------
+from ablations import compute as ablation_numbers
+N.update(ablation_numbers())
 json.dump(N, open(os.path.join(OUT, "numbers.json"), "w"), indent=1, default=float)
 for k, v in N.items(): print(f"{k:55s} {v if not isinstance(v, float) else round(v, 4)}")

@@ -110,5 +110,81 @@
  "Pearl kernels: SOLO@0 over gcc on the 17 / on all 30": [
   2.4457927653537483,
   2.594789995500329
+ ],
+ "Table 2 reference geomean / rejected": [
+  0.9328,
+  101.6
+ ],
+ "\u00a75.7 seed-noise floor (pstd / mean, %)": 0.35,
+ "Table 2 no_anchor (delta geomean %, delta rejected %)": [
+  -7.4,
+  566
+ ],
+ "Table 2 no_ranking (delta geomean %, delta rejected %)": [
+  -5.9,
+  -59
+ ],
+ "Table 2 no_opportunity_weight (delta geomean %, delta rejected %)": [
+  -1.4,
+  9
+ ],
+ "Table 2 no_legality (delta geomean %, delta rejected %)": [
+  -1.4,
+  44
+ ],
+ "Table 2 cloning_only (delta geomean %, delta rejected %)": [
+  -12.9,
+  30
+ ],
+ "Table 2 main_recipe_offline_pool (delta geomean %, delta rejected %)": [
+  -6.3,
+  85
+ ],
+ "Table 2 offline_variant (delta geomean %, delta rejected %)": [
+  -6.0,
+  -11
+ ],
+ "Table 2 symbol_level_penalty (delta geomean %, delta rejected %)": [
+  -15.6,
+  276
+ ],
+ "Table 2 legality_weight_x2 (delta geomean %, delta rejected %)": [
+  0.0,
+  -18
+ ],
+ "\u00a75.7 signal_reimitate_expert vs cloning (%)": -1.6,
+ "\u00a75.7 signal_own_most_likely vs cloning (%)": 2.4,
+ "\u00a75.7 signal_own_fastest vs cloning (%)": 11.6,
+ "\u00a75.7 dpo empty-schedule share (%)": 48,
+ "\u00a75.7 dpo vs full recipe (%)": -5.2,
+ "\u00a75.7 rounds: round 2 vs full recipe, round 3 vs 2, round 4 vs 3 (%)": [
+  5.6,
+  4.6,
+  3.3
+ ],
+ "\u00a75.7 reranker lambda 0.3 vs full recipe, invalid-or-slower metric (%), as in the paper": 3.0,
+ "\u00a75.7 reranker vs full recipe, invalid-only metric, lambda 0 / 0.3 / 0.5 (%), consistent": [
+  -2.3,
+  -5.5,
+  -5.6
+ ],
+ "\u00a75.7 PolyBench reranker (lambda 0): geomean, rejected (old harness), as in the paper": [
+  0.834,
+  29
+ ],
+ "\u00a75.7 PolyBench reranker (lambda 0): geomean with the untransformed fallback in the expert (old harness), consistent": 0.81,
+ "\u00a75.7 PolyBench offline variant: geomean, rejected (old harness), as in the paper": [
+  0.898,
+  14
+ ],
+ "\u00a75.7 PolyBench offline variant: geomean with the untransformed fallback in the expert (old harness), consistent": 0.872,
+ "\u00a75.7 rounds on PolyBench (old harness): round 2 / 3 / 4 geomean": [
+  0.931,
+  1.002,
+  1.01
+ ],
+ "\u00a75.2 second machine: SOLO@0 vs native expert, transferred expert vs native": [
+  0.892,
+  0.863
  ]
 }

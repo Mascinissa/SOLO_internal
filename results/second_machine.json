@@ -1,0 +1,11 @@
+{
+  "item": "§5.2 'A second machine': the 7 SOLO@0 seeds deployed without retraining on a dual-socket AMD EPYC 7742, vs LOOPer's execution-guided search re-run natively there",
+  "solo0_vs_native_expert": 0.892,
+  "solo0_vs_native_expert_pstd": 0.016,
+  "transferred_vs_native_expert": 0.863,
+  "solo0_vs_transferred_expert": 1.037,
+  "speedup_over_untransformed": {"transferred_expert": 1.95, "native_expert": 2.26, "solo0": 2.02},
+  "programs": 145,
+  "metric": "invalid-only, official PolyBench-OMP harness on the EPYC (5 runs, trimmed mean), 128 threads",
+  "notes": "Summary values only: the per-program EPYC measurements are not part of this release (they were not in the research workspace when it was archived). Source: the research write-up CPU_TRANSFER_REPORT.md. transferred_vs_native = 1.95 / 2.26."
+}
