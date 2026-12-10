@@ -76,7 +76,9 @@ the rest of the paper; the camera-ready fixes the first two:
   the old harness and scored with the expert's listed time (no untransformed fallback). Their picks were re-timed
   under the official harness (Dec 2026, `results/polybench_retimed/`) and scored like SOLO@0. Offline variant: its
   gemver/gramschmidt picks re-predicted on the camera-ready inputs (CPU, as for SOLO@0): **0.90** (12 rejected).
-  Reranker: **0.86** (28 rejected) with the old-input picks for those 10 programs (2 fail on gramschmidt's old names).
+  Reranker: the same for its 10 picks (the stage-1 model's beam-25 decoded on the new inputs, reranked by the B2
+  reranker, `rerank_stageB2_s0`, whose scorer was rebuilt from its report and checkpoint and reproduces the original
+  picks on 300/300 synthetic programs): **0.87** (26 rejected).
 - **Rounds**: round 2's "+5%" is measured against the full recipe (+5.6%), but round 2 started from an earlier
   calibrated model; rounds 3 and 4 (+4.6%, +3.3%) are exact. PolyBench values for the rounds are old-harness.
 Small rounding differences: signal controls -1.6 / +2.4 / +11.6 (paper -1.5 / +2.5 / +11.6), DPO -5.2% (paper -5.1%).

@@ -169,8 +169,8 @@
   -5.6
  ],
  "\u00a75.7 PolyBench reranker (lambda 0): geomean, rejected (official harness, 150 programs)": [
-  0.863,
-  28
+  0.866,
+  26
  ],
  "\u00a75.7 PolyBench offline variant: geomean, rejected (official harness, 150 programs)": [
   0.896,
