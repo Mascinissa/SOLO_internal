@@ -15,8 +15,15 @@ def maxdiff(a, b):
     return float(np.abs(np.asarray(a, float) - np.asarray(b, float)).max()) if np.size(a) else 0.0
 
 def test_rebuild_matches_paper_inputs():
-    from solo.representation.build import build
     d = tempfile.mkdtemp(dir=os.path.join(REPO, ".test_tmp") if os.path.isdir(os.path.join(REPO, ".test_tmp")) else None)
+    try:
+        _check(d)
+    finally:
+        import shutil; shutil.rmtree(d, ignore_errors=True)
+
+
+def _check(d):
+    from solo.representation.build import build
     sub = os.path.join(d, "annot_sub.zip")
     with zipfile.ZipFile(EXPL) as z, zipfile.ZipFile(sub, "w") as o:
         for p in PROGS: o.writestr(f"{p}/{p}_explored_schedules.json", z.read(f"{p}/{p}_explored_schedules.json"))
